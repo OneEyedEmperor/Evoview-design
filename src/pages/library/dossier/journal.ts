@@ -144,14 +144,56 @@ const day = (iso: string, locale: Locale) => {
   return locale === "fr" ? `${d} ${MONTHS.fr[m - 1]}` : `${MONTHS.en[m - 1]} ${d}`;
 };
 
-export function journalEntry(record: JournalRecord, locale: Locale): DossierEntry {
+/* Prototype only (feed-cards review, `?feed-copy=site`): the Evoview Gaming site's real headlines, desks, standfirsts and
+   dates, so the cue variations are judged at real length. Never part of the neutral demo content. */
+const SITE: [desk: string, title: string, dek: string, iso: string][] = [
+  ["Features", "October's remasters and the case for keeping old games playable", "Three remasters launched in October, each with its own idea of what to keep. GOG argues the real test is whether you can still run the game at all.", "2026-11-01"],
+  ["Features", "October 2026 in releases: sequels, revivals and a month of patches", "Gears, Castlevania, Boltgun and Phantom Blade all landed within four weeks, alongside a zoo sim that spent its first fortnight being fixed.", "2026-10-31"],
+  ["News", "Planet Zoo 2's first fortnight: five updates and a public bug list", "Frontier has shipped five updates since Planet Zoo 2 launched on October 13, with Franchise mode stability and lost saves at the top of its list.", "2026-10-30"],
+  ["Features", "Parry season: why October's action games want you to wait", "Phantom Blade Zero builds its combat on deflection; Castlevania asks for it. Reviews of both show when a parry helps and when it grates.", "2026-10-30"],
+  ["Reviews", "Phantom Blade Zero review round-up: the combat carries it", "All three reviews put S-GAME's wuxia action game near the top of its genre for its fighting. Two of them fault the storytelling.", "2026-10-29"],
+  ["News", "FromSoftware delays The Duskbloods to 2027", "The Switch 2 exclusive is in its final adjustment stage, FromSoftware says, and needs more time on rules and balance after its August network test.", "2026-10-29"],
+  ["Esports", "Worlds 2026 on patch 26.20: the jungle decides the draft", "After three Swiss rounds in Allen, Texas, Vi and Nocturne were picked or banned in nearly every game, and two champions Riot nerfed for Worlds stayed central.", "2026-10-28"],
+  ["Features", "BioWare, 1995 to 2026: how a studio's long run ended", "From Shattered Steel to The Veilguard, BioWare's closure caps a decade in which its games were repeatedly reshaped around EA's live-service plans.", "2026-10-24"],
+  ["Esports", "Evil Geniuses will shut down on November 2 after more than 25 years", "Left out of VCT Americas partnership for 2027, the North American organization cites thin sponsorship and rising costs. Its players are free to move.", "2026-10-22"],
+  ["News", "EA closes BioWare and ends work on the next Mass Effect", "The studio behind Mass Effect and Dragon Age is shutting after more than 30 years, as part of about 400 job cuts at EA reported by Bloomberg.", "2026-10-21"],
+  ["Esports", "LOUD beat Vitality to win VALORANT Champions Shanghai", "The Brazilian side won the final 3–1 on October 18, becoming the first organization to win Champions twice, at the last event of VCT's partnership era.", "2026-10-19"],
+  ["Reviews", "Warhammer 40,000: Boltgun 2 review round-up: two heroes, more routes", "Critics agree a second hero and a branching campaign make Boltgun 2 a better shooter than the first. Dim enemy AI is the common complaint.", "2026-10-17"],
+  ["Reviews", "Castlevania: Belmont's Curse review round-up: a hard start pays off", "Critics love Rose Belmont's whip-swinging and the boss fights. They disagree on the difficulty curve, which starts steep and, for one, collapses late.", "2026-10-16"],
+  ["Reviews", "Gears of War: E-Day review round-up: spectacle first, structure second", "Critics praise Kalona, the combat and the new Siege mode. The semi-open campaign and its boss fights are where opinions split.", "2026-10-15"],
+  ["Esports", "Astralis sign siuhy and cmtry, ending their all-Danish era", "The four-time Major winners now field one Dane, Staehr, after benching HooXi and jabbi and adding a Polish in-game leader and a Ukrainian rifler.", "2026-10-14"],
+  ["News", "Skydance merges Warner Bros. Games with Paramount's game studio", "With the Warner Bros. Discovery deal closed, Skydance is folding both companies' game teams into one division led by Tony Driscoll.", "2026-10-07"],
+];
+
+const dateMeta = (iso: string, locale: Locale) => {
+  const [, m, d] = iso.split("-").map(Number);
+  return { iso, label: day(iso, locale), day: String(d), month: MONTHS[locale][m - 1].replace(/\.$/, "") };
+};
+
+export function journalEntry(record: JournalRecord, locale: Locale, copy: "demo" | "site" = "demo"): DossierEntry {
   const section = SECTION[record.section];
+  if (copy === "site") {
+    const at = JOURNAL.findIndex((r) => r.id === record.id);
+    // The first published record (after the three held back for live updates) takes the site's latest headline.
+    const [desk, title, dek, iso] = SITE[(((at < 0 ? 0 : at) - FRESH) % SITE.length + SITE.length) % SITE.length];
+    return feedEntry({
+      id: record.id,
+      title,
+      media: { src: MEDIA + record.image, position: record.position, alt: title },
+      excerpt: dek,
+      section: desk,
+      date: dateMeta(iso, "en"),
+      body: section.body.en,
+    });
+  }
   return feedEntry({
     id: record.id,
     title: record.title[locale],
     kicker: `${section.label[locale]} · ${day(record.date, locale)}`,
     media: { src: MEDIA + record.image, position: record.position, alt: record.title[locale] },
     excerpt: record.excerpt[locale],
+    section: section.label[locale],
+    date: dateMeta(record.date, locale),
     body: section.body[locale],
   });
 }
@@ -172,8 +214,8 @@ const fetches = (): Fetches | null => {
 
 /** The fake API: pages of nine, newest first, `latencyMs` per call; `network()` makes calls fail (above). After its
     first page-1 call the three newest records count as published (a live update to find). */
-export function journalSource(locale: Locale, options: { latencyMs?: number; network?: () => JournalNetwork; live?: boolean } = {}): DossierFeedSource<JournalRecord> {
-  const { latencyMs = 650, network = () => "normal", live = true } = options;
+export function journalSource(locale: Locale, options: { latencyMs?: number; network?: () => JournalNetwork; live?: boolean; copy?: "demo" | "site" } = {}): DossierFeedSource<JournalRecord> {
+  const { latencyMs = 650, network = () => "normal", live = true, copy = "demo" } = options;
   let firstPageCalls = 0;
   const published = () => (live && firstPageCalls > 1 ? JOURNAL : JOURNAL.slice(FRESH));
   const wait = <T,>(signal: AbortSignal, fails: () => boolean, value: () => T) =>
@@ -204,7 +246,7 @@ export function journalSource(locale: Locale, options: { latencyMs?: number; net
       if (count) count.entries[id] = (count.entries[id] ?? 0) + 1;
       return wait(signal, () => network() !== "normal", () => JOURNAL.find((r) => r.id === id) ?? null);
     },
-    toEntry: (record) => journalEntry(record, locale),
+    toEntry: (record) => journalEntry(record, locale, copy),
   };
 }
 

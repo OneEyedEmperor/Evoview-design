@@ -4,6 +4,7 @@ import { ArrowRight, followRouteLink, pad, routeHrefs, useMediaQuery } from "../
 import { Dossier as DossierModal, buildDossierConfig, dossierRoutes, useDossierFeed, type DossierComposition, type DossierConfig, type DossierFeed, type DossierTileMedia, type DossierView } from "../../../components/dossier/src";
 import { buildDossierFeedConfig, buildDossierMenuConfig } from "../../../components/dossier/src/dossier.config";
 import { journalSource, JOURNAL_PAGE_SIZE, type JournalNetwork } from "./dossier/journal";
+import { FeedCardsContext } from "../../../components/dossier/src/FeedBoard";
 import { topView } from "../../../components/dossier/src/routes";
 import "../../../components/dossier/showcase.css";
 import ShowcasePage, { ShowcaseVariant, useShowcaseViewOpen } from "../../library/ShowcasePage";
@@ -172,10 +173,14 @@ function Showcase() {
     return {
       cap: Number(query?.get("feed-cap")) || undefined,
       network: (network === "down" || network === "down-from-2" ? network : "normal") as JournalNetwork,
+      // Prototype (feed-cards review): `?feed-cards=v1…v5` picks an orientation-cue variation, `?feed-copy=site` the site's real headlines.
+      cards: (["v1", "v2", "v3", "v4", "v5"] as const).find((v) => v === query?.get("feed-cards")),
+      copy: query?.get("feed-copy") === "site" ? ("site" as const) : ("demo" as const),
+      media: query?.get("feed-media") === "graded" ? ("graded" as const) : undefined,
     };
   });
   const feedCap = hooks.cap;
-  const source = useMemo(() => journalSource(locale, { network: () => hooks.network }), [locale, hooks]);
+  const source = useMemo(() => journalSource(locale, { network: () => hooks.network, copy: hooks.copy, live: hooks.copy !== "site" }), [locale, hooks]);
   const feed = useDossierFeed(source, { pageSize: JOURNAL_PAGE_SIZE, refreshMs: 8000, batchCap: feedCap });
   const [journalComposition, setJournalComposition] = useState<DossierComposition>("panorama");
   // Seeded once from the URL; the modal keeps the URL in step from there. `set` is kept through the exit animation.
@@ -200,7 +205,10 @@ function Showcase() {
     () => ({ ...buildDossierMenuConfig(locale, { specials: Number(specials), composition: menuComposition }), tileMedia: menuTileMedia, directLoad: "at-rest" }),
     [locale, specials, menuComposition, menuTileMedia],
   );
-  const journal = useMemo(() => buildDossierFeedConfig(locale, feed, { composition: journalComposition }), [locale, feed, journalComposition]);
+  const journal = useMemo(() => {
+    const config = buildDossierFeedConfig(locale, feed, { composition: journalComposition });
+    return hooks.media ? { ...config, tileMedia: hooks.media } : config;
+  }, [locale, feed, journalComposition, hooks]);
   const configs = { multi, single, menu, journal };
 
   const hrefs = useMemo(() => {
@@ -330,7 +338,9 @@ function Showcase() {
       </ShowcaseVariant>
 
       {(!lazyMount || launched) && (
-        <DossierModal config={configs[set]} view={view} onNavigate={(next) => setState((s) => ({ ...s, view: next }))} hrefFor={hrefs[set]} />
+        <FeedCardsContext.Provider value={set === "journal" ? hooks.cards : undefined}>
+          <DossierModal config={configs[set]} view={view} onNavigate={(next) => setState((s) => ({ ...s, view: next }))} hrefFor={hrefs[set]} className={set === "journal" && hooks.cards ? `evd-cards-${hooks.cards}` : undefined} />
+        </FeedCardsContext.Provider>
       )}
     </ControlsProvider>
   );

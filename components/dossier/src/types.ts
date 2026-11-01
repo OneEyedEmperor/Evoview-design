@@ -103,6 +103,16 @@ export type DossierEntryContext = {
   headingId: string;
 };
 
+/** A feed entry's facts for its tile (proposal): all optional, all formatted by the site (no clock read in render). */
+export type DossierEntryMeta = {
+  /** The desk / section ("Reviews"). */
+  section?: string;
+  /** Publication date: ISO for `<time dateTime>`, the label as shown ("29 Oct"), day and month apart for a date stub. */
+  date?: { iso: string; label: string; day?: string; month?: string };
+  /** One or two sentences (the standfirst). */
+  excerpt?: string;
+};
+
 export type DossierEntry = {
   id: string;
   /** Tile title and spoken name. */
@@ -117,6 +127,8 @@ export type DossierEntry = {
   heading?: "header" | "content";
   /** Optional readout above the tile title ("7 services · 78 €"). */
   kicker?: string;
+  /** Feed tiles (proposal, `feed-cards`): what the story is, when, and its standfirst, for the orientation cues. */
+  meta?: DossierEntryMeta;
   /** Tile media; also what the detail waits on (at the tile's `sizes`) when it lists no `sources`. */
   media: DossierMedia;
   /** The detail's own media as rendered (`{ src, srcSet?, sizes? }`): when given, the detail waits on these instead of `media`. */

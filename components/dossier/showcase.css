@@ -81,3 +81,118 @@
   /* Beside the copy (the menu scene), the launcher keeps a picture's proportion. */
   .dsh-scene:not(.dsh-scene--single) > .dsh-launcher[data-wide] { aspect-ratio: 4 / 3; }
 }
+
+/* ── Prototype (feed-cards review, not released): orientation cues on the feed board, `?feed-cards=v1…v5`.
+   Shared: the kicker leaves the top of the caption; what the story is and when it ran sit under the title (byline,
+   state voice), the standfirst where a variation shows it. */
+.ev-dossier[class*="evd-cards-"] .evd-board[data-layout="feed"] .evd-tile__well { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.ev-dossier[class*="evd-cards-"] .evd-board[data-layout="feed"] .evd-tile__text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 0.55em; }
+.ev-dossier[class*="evd-cards-"] .evd-board[data-layout="feed"] .evd-tile__byline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  color: var(--ev-fg-65);
+  font-family: var(--ev-font-readout);
+  font-size: max(0.72em, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.ev-dossier[class*="evd-cards-"] .evd-board[data-layout="feed"] .evd-tile__byline time { color: var(--ev-fg-55); }
+.ev-dossier[class*="evd-cards-"] .evd-board[data-layout="feed"] .evd-tile__dek {
+  display: -webkit-box;
+  max-width: 36em;
+  overflow: hidden;
+  color: var(--ev-fg-65);
+  font-family: var(--ev-font-body);
+  font-size: max(0.875em, 13px);
+  font-weight: 400;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ev-dossier[class*="evd-cards-"] .evd-feed__seam { display: none; }
+
+/* v1 · Byline: one cue. Desk and date under the title, on the picture. */
+.ev-dossier.evd-cards-v1 .evd-board[data-layout="feed"] .evd-tile__byline { color: rgb(255 255 255 / 0.72); }
+
+/* v2 · Seam card: where a story starts and ends. The picture in its well, the title and byline on a tonal caption
+   plate below it, split by a seam (the orb-seam card's two surfaces, without the orb); plates share one height so seams
+   align across a row. Squarer cards make room for the plate. */
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] { --evd-feed-ratio: 1 / 1; }
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile {
+  --evd-plate: 7.6em;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--evd-plate);
+  gap: 0.375em;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile .evd-tile__well {
+  position: relative;
+  inset: auto;
+  border: 1px solid color-mix(in oklab, var(--dossier-signal) 22%, transparent);
+  border-radius: var(--ev-radius-surface);
+  background: var(--ev-well);
+  transition: border-color 240ms var(--ev-ease);
+}
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile .evd-tile__scrim { opacity: 0.25; }
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile .evd-tile__edge { display: none; }
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile .evd-tile__caption {
+  position: relative;
+  inset: auto;
+  justify-content: center;
+  padding: 1em 1.2em;
+  border-radius: var(--ev-radius-surface);
+  background: var(--ev-surface-list, #141416);
+  transition: background-color 240ms var(--ev-ease);
+}
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile:is(:hover, :focus-visible) .evd-tile__well { border-color: var(--dossier-signal); }
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile:is(:hover, :focus-visible) .evd-tile__caption { background: var(--ev-surface-list-alt, #18181a); }
+.ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile .evd-tile__title { font-size: max(15px, 1.15em); line-height: 1.02; -webkit-line-clamp: 3; }
+
+/* v3 · Lead per batch: where a batch begins and what leads it. Each batch opens on a story twice the size (2 × 2: with
+   the eight others it fills four rows of three exactly), with its standfirst; a band of space before every later
+   batch. */
+.ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-feed__seam { display: block; grid-column: 1 / -1; height: 1.5em; }
+.ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile[data-lead] { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile[data-lead] .evd-tile__title { font-size: max(22px, 2.15em); line-height: 0.95; }
+@container evd-body (max-width: 599px) {
+  .ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile[data-lead] { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 5; }
+  .ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-board[data-layout="feed"] > .evd-tile[data-lead] .evd-tile__title { font-size: 24px; -webkit-line-clamp: 3; }
+  .ev-dossier:is(.evd-cards-v3, .evd-cards-v5) .evd-feed__seam { height: 1em; }
+}
+
+/* v4 · Date stub: when it ran, read down the board like a calendar. A small tonal stub beside the title (day in the
+   display face, month in the state voice), the desk alone under the title. */
+.ev-dossier.evd-cards-v4 .evd-board[data-layout="feed"] .evd-tile__caption { flex-direction: row; align-items: flex-end; gap: 0.9em; }
+.ev-dossier.evd-cards-v4 .evd-board[data-layout="feed"] .evd-tile__stub {
+  display: flex;
+  width: 3.4em;
+  height: 3.4em;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  border-radius: var(--ev-radius-control);
+  background: rgb(14 14 15 / 0.88);
+  color: #fff;
+}
+.ev-dossier.evd-cards-v4 .evd-board[data-layout="feed"] .evd-tile__stub-day { font-family: var(--ev-font-display); font-size: 1.45em; font-weight: 900; letter-spacing: -0.03em; line-height: 0.9; }
+.ev-dossier.evd-cards-v4 .evd-board[data-layout="feed"] .evd-tile__stub-month { color: var(--ev-fg-65); font-family: var(--ev-font-readout); font-size: max(0.62em, 10px); font-weight: 700; letter-spacing: 0.16em; line-height: 1; text-transform: uppercase; }
+.ev-dossier.evd-cards-v4 .evd-board[data-layout="feed"] .evd-tile__byline { color: rgb(255 255 255 / 0.72); }
+
+/* v5 · Newsroom (strongest): the seam card, the lead per batch and its band of space, and every story's standfirst
+   on its plate; portrait cards hold the longer plate. */
+.ev-dossier.evd-cards-v5 .evd-board[data-layout="feed"] { --evd-feed-ratio: 9 / 11; }
+.ev-dossier.evd-cards-v5 .evd-board[data-layout="feed"] > .evd-tile { --evd-plate: 11em; }
+.ev-dossier.evd-cards-v5 .evd-board[data-layout="feed"] > .evd-tile .evd-tile__title { -webkit-line-clamp: 3; }
+.ev-dossier.evd-cards-v5 .evd-board[data-layout="feed"] > .evd-tile[data-lead] { --evd-plate: 12.5em; }
+@container evd-body (max-width: 599px) {
+  .ev-dossier:is(.evd-cards-v2, .evd-cards-v5) .evd-board[data-layout="feed"] { --evd-feed-ratio: 10 / 11; }
+  .ev-dossier.evd-cards-v5 .evd-board[data-layout="feed"] > .evd-tile[data-lead] { aspect-ratio: 10 / 13; }
+}

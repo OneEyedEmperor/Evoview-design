@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,7 +16,7 @@ import { GhostAction, PrimaryPlate } from "../controls";
 import { ChapterFigure, ChapterHead, DossierChapter } from "./Chapters";
 import { feedOf, feedPageEntries, feedTileSizes, feedTileSource } from "./feed";
 import { isVideo, TILE_HOVER_QUERY, toSource } from "./hooks";
-import type { DossierEntry, DossierFeedCopy, DossierItem, DossierMedia, DossierTileMedia } from "./types";
+import type { DossierEntry, DossierEntryMeta, DossierFeedCopy, DossierItem, DossierMedia, DossierTileMedia } from "./types";
 
 /** What a feed board view remembers while the dossier stays open (a detail and back): batches shown, scroll. */
 export type FeedMemory = { through?: number; scroll?: number };
@@ -52,6 +52,7 @@ const SENTINEL_MARGIN = 600;
  */
 export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMedia, entryHref, pageHref, onEntry, onPage, registerTile }: FeedBoardProps) {
   const feed = feedOf(item);
+  const cardsVariant = useContext(FeedCardsContext);
   const hydrated = useHydrated();
   const tileHover = useMediaQuery(TILE_HOVER_QUERY, true);
   const [through, setThroughState] = useState(() => Math.max(start, memory.through ?? start));
@@ -169,12 +170,20 @@ export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMe
       )}
       <div ref={boardRef} className="evd-board" role="group" aria-label={label} data-layout="feed" data-tile-media={tileMedia} data-revealed="">
         {batches.map((batch) => {
+          // Prototype: where a batch begins, as space (v3, v5; zero height otherwise), already there under its placeholders.
+          const seam = cardsVariant && batch.page !== start ? <span className="evd-feed__seam" aria-hidden="true" /> : null;
           if (!batch.entries) {
-            return Array.from({ length: feed.pageSize }, (_, i) => <span key={`ghost-${batch.page}-${i}`} className="evd-feed__ghost" aria-hidden="true" />);
+            return (
+              <Fragment key={`ghosts-${batch.page}`}>
+                {seam}
+                {Array.from({ length: feed.pageSize }, (_, i) => <span key={`ghost-${batch.page}-${i}`} className="evd-feed__ghost" aria-hidden="true" />)}
+              </Fragment>
+            );
           }
           return (
+            <Fragment key={`batch-${batch.page}`}>
+            {seam}
             <FeedBatch
-              key={`batch-${batch.page}`}
               page={batch.page}
               entries={batch.entries}
               first={batch.page === start}
@@ -190,6 +199,7 @@ export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMe
                 if (batch.page !== start) setSaid(copy.loaded(batch.entries?.length ?? 0));
               }}
             />
+            </Fragment>
           );
         })}
       </div>
@@ -239,47 +249,88 @@ type FeedBatchProps = {
   onRevealed: () => void;
 };
 
+/* ─── Prototype (feed-cards, not released): orientation cue variations, selected by the showcase ─── */
+
+/** v1 byline · v2 seam card · v3 lead per batch · v4 date stub · v5 newsroom. Undefined: the 1.14.0 tile. */
+export type FeedCardsVariant = "v1" | "v2" | "v3" | "v4" | "v5";
+export const FeedCardsContext = createContext<FeedCardsVariant | undefined>(undefined);
+
 /** An appended batch waits on its own media (decoded, or failed: the tile keeps its well), never on another's. */
 function FeedBatch({ entries, first, offset, offsets, tileHover, copy, entryHref, onEntry, registerTile, onRevealed }: FeedBatchProps) {
   const sources = useMemo(() => entries.map((e) => feedTileSource(e.media)), [entries]);
   const gate = useMediaReady(!first, sources);
   const shown = first || gate.ready || gate.failed;
+  const variant = useContext(FeedCardsContext);
   const onRevealedRef = useRef(onRevealed);
   onRevealedRef.current = onRevealed;
   useEffect(() => {
     if (shown) onRevealedRef.current();
   }, [shown]);
-  return entries.map((entry, i) => (
-    <RouteLink
-      key={entry.id}
-      ref={(el) => registerTile(i, el)}
-      href={entryHref(entry.id)}
-      onFollow={() => onEntry(entry.id)}
-      className="evd-tile"
-      data-enter={first ? "board" : shown ? "batch" : undefined}
-      data-held={!shown || undefined}
-      disabled={!shown}
-      draggable={false}
-      aria-label={copy.open(offset + i + 1, entry.title)}
-      style={first ? offsets(i) : ({ ["--evd-n" as string]: Math.min(i, 5) + 1 } as CSSProperties)}
-    >
-      <FeedMedia media={entry.media} lazy={!first} />
-      <span className="evd-tile__grade" aria-hidden="true" />
-      <span className="evd-tile__scrim" aria-hidden="true" />
-      <span className="evd-tile__shine" aria-hidden="true" />
-      <span className="evd-tile__edge" aria-hidden="true" />
-      <span className="evd-tile__caption">
-        {entry.kicker && (
-          <span className="ev-t-readout evd-tile__kicker">
-            <TextFill hoverWithin={tileHover ? ".evd-tile" : undefined} hoverInk={SIGNAL} withFocus={false}>
-              {entry.kicker}
-            </TextFill>
+  return entries.map((entry, i) => {
+    const meta = entry.meta;
+    const lead = (variant === "v3" || variant === "v5") && i === 0;
+    const excerpt = meta?.excerpt && (variant === "v5" || lead) ? meta.excerpt : undefined;
+    const date = meta?.date ? <time dateTime={meta.date.iso}>{meta.date.label}</time> : null;
+    const byline =
+      variant === "v4" ? meta?.section : meta?.section && date ? <>{meta.section}<span aria-hidden="true">·</span>{date}</> : (meta?.section ?? date);
+    return (
+      <RouteLink
+        key={entry.id}
+        ref={(el) => registerTile(i, el)}
+        href={entryHref(entry.id)}
+        onFollow={() => onEntry(entry.id)}
+        className="evd-tile"
+        data-enter={first ? "board" : shown ? "batch" : undefined}
+        data-held={!shown || undefined}
+        data-lead={lead || undefined}
+        disabled={!shown}
+        draggable={false}
+        aria-label={copy.open(offset + i + 1, entry.title)}
+        style={first ? offsets(i) : ({ ["--evd-n" as string]: Math.min(i, 5) + 1 } as CSSProperties)}
+      >
+        {variant ? (
+          <span className="evd-tile__well">
+            <FeedMedia media={entry.media} lazy={!first} />
+            <span className="evd-tile__grade" aria-hidden="true" />
+            <span className="evd-tile__scrim" aria-hidden="true" />
+            <span className="evd-tile__shine" aria-hidden="true" />
           </span>
+        ) : (
+          <>
+            <FeedMedia media={entry.media} lazy={!first} />
+            <span className="evd-tile__grade" aria-hidden="true" />
+            <span className="evd-tile__scrim" aria-hidden="true" />
+            <span className="evd-tile__shine" aria-hidden="true" />
+          </>
         )}
-        <span className="evd-tile__title">{entry.title}</span>
-      </span>
-    </RouteLink>
-  ));
+        <span className="evd-tile__edge" aria-hidden="true" />
+        <span className="evd-tile__caption">
+          {!variant && entry.kicker && (
+            <span className="ev-t-readout evd-tile__kicker">
+              <TextFill hoverWithin={tileHover ? ".evd-tile" : undefined} hoverInk={SIGNAL} withFocus={false}>
+                {entry.kicker}
+              </TextFill>
+            </span>
+          )}
+          {variant === "v4" && meta?.date?.day && (
+            <span className="evd-tile__stub">
+              <span className="evd-tile__stub-day">{meta.date.day}</span>
+              <span className="evd-tile__stub-month">{meta.date.month}</span>
+            </span>
+          )}
+          {variant ? (
+            <span className="evd-tile__text">
+              <span className="evd-tile__title">{entry.title}</span>
+              {excerpt && <span className="evd-tile__dek">{excerpt}</span>}
+              {byline && <span className="evd-tile__byline">{byline}</span>}
+            </span>
+          ) : (
+            <span className="evd-tile__title">{entry.title}</span>
+          )}
+        </span>
+      </RouteLink>
+    );
+  });
 }
 
 function FeedMedia({ media, lazy }: { media: DossierMedia; lazy: boolean }) {
@@ -325,6 +376,9 @@ export type DossierFeedArticle = {
   label?: string;
   /** The tile's readout: section, date ("Cave · 28 oct."). */
   kicker?: string;
+  /** Proposal (feed-cards): the desk / section and the publication date, for the tile's orientation cues (with `excerpt`). */
+  section?: string;
+  date?: DossierEntryMeta["date"];
   media: DossierMedia;
   /** One or two sentences: the lead, and the view's meta description. */
   excerpt?: string;
@@ -347,7 +401,7 @@ export type DossierFeedArticle = {
  * detail waits on, and a direct load preloads, the candidate the hero shows, never the tile's.
  */
 export function feedEntry(article: DossierFeedArticle): DossierEntry {
-  const { id, title, label, kicker, media, excerpt, body, heading = "content", content, sources, closing } = article;
+  const { id, title, label, kicker, media, excerpt, body, heading = "content", content, sources, closing, section, date } = article;
   return {
     id,
     title,
@@ -356,6 +410,7 @@ export function feedEntry(article: DossierFeedArticle): DossierEntry {
     media,
     heading,
     description: excerpt,
+    meta: section || date || excerpt ? { section, date, excerpt } : undefined,
     sources: content ? sources : media.srcSet && !isVideo(media) ? [toSource(media)] : undefined,
     content:
       content ??
