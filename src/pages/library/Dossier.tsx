@@ -4,6 +4,11 @@ import { ArrowRight, followRouteLink, pad, routeHrefs, useMediaQuery } from "../
 import { Dossier as DossierModal, buildDossierConfig, dossierRoutes, useDossierFeed, type DossierComposition, type DossierConfig, type DossierFeed, type DossierTileMedia, type DossierView } from "../../../components/dossier/src";
 import { buildDossierFeedConfig, buildDossierMenuConfig } from "../../../components/dossier/src/dossier.config";
 import { journalSource, JOURNAL_PAGE_SIZE, type JournalNetwork } from "./dossier/journal";
+import { newsSource } from "./dossier/newsroom";
+import type { DossierFeedCards, DossierFeedSource } from "../../../components/dossier/src";
+
+/* Feed cards prototype: `?feed-cards=a|b|c` swaps the journal for the Evoview Gaming headlines and picks a card design. */
+const FEED_CARDS: Record<string, DossierFeedCards> = { a: "ribbon", b: "editions", c: "days" };
 import { topView } from "../../../components/dossier/src/routes";
 import "../../../components/dossier/showcase.css";
 import ShowcasePage, { ShowcaseVariant, useShowcaseViewOpen } from "../../library/ShowcasePage";
@@ -172,11 +177,15 @@ function Showcase() {
     return {
       cap: Number(query?.get("feed-cap")) || undefined,
       network: (network === "down" || network === "down-from-2" ? network : "normal") as JournalNetwork,
+      cards: FEED_CARDS[query?.get("feed-cards") ?? ""] as DossierFeedCards | undefined,
     };
   });
   const feedCap = hooks.cap;
-  const source = useMemo(() => journalSource(locale, { network: () => hooks.network }), [locale, hooks]);
-  const feed = useDossierFeed(source, { pageSize: JOURNAL_PAGE_SIZE, refreshMs: 8000, batchCap: feedCap });
+  const source = useMemo(
+    () => (hooks.cards ? (newsSource() as unknown as DossierFeedSource<object>) : (journalSource(locale, { network: () => hooks.network }) as unknown as DossierFeedSource<object>)),
+    [locale, hooks],
+  );
+  const feed = useDossierFeed(source, { pageSize: JOURNAL_PAGE_SIZE, refreshMs: hooks.cards ? undefined : 8000, batchCap: feedCap });
   const [journalComposition, setJournalComposition] = useState<DossierComposition>("panorama");
   // Seeded once from the URL; the modal keeps the URL in step from there. `set` is kept through the exit animation.
   const [state, setState] = useState(() => viewFromSubpath(path, locale, feed));
@@ -200,7 +209,11 @@ function Showcase() {
     () => ({ ...buildDossierMenuConfig(locale, { specials: Number(specials), composition: menuComposition }), tileMedia: menuTileMedia, directLoad: "at-rest" }),
     [locale, specials, menuComposition, menuTileMedia],
   );
-  const journal = useMemo(() => buildDossierFeedConfig(locale, feed, { composition: journalComposition }), [locale, feed, journalComposition]);
+  const journal = useMemo(() => {
+    const config = buildDossierFeedConfig(locale, feed, { composition: journalComposition });
+    if (!hooks.cards) return config;
+    return { ...config, tileMedia: "graded" as const, brand: { name: "Evoview Gaming" }, items: config.items.map((item) => ({ ...item, label: "Latest", feedCards: hooks.cards })) };
+  }, [locale, feed, journalComposition, hooks]);
   const configs = { multi, single, menu, journal };
 
   const hrefs = useMemo(() => {

@@ -25,6 +25,9 @@ export type DossierDirectLoad = (typeof DOSSIER_DIRECT_LOADS)[number];
     appended as the visitor reaches the end; each page also has its own URL. */
 export const DOSSIER_ITEM_BOARDS = ["selection", "feed"] as const;
 export type DossierItemBoard = (typeof DOSSIER_ITEM_BOARDS)[number];
+/** Feed card designs (prototype, `item.feedCards`). */
+export const DOSSIER_FEED_CARDS = ["ribbon", "editions", "days"] as const;
+export type DossierFeedCards = (typeof DOSSIER_FEED_CARDS)[number];
 
 export type DossierFeedStatus = "idle" | "loading" | "ready" | "error" | "missing";
 
@@ -117,6 +120,10 @@ export type DossierEntry = {
   heading?: "header" | "content";
   /** Optional readout above the tile title ("7 services · 78 €"). */
   kicker?: string;
+  /** Feed cards (prototype): the entry's section ("News"), shown after the title, never above it. */
+  section?: string;
+  /** Feed cards (prototype): publication day, `iso` (YYYY-MM-DD, groups days) and its display `label` ("30 Oct"). */
+  published?: { iso: string; label: string };
   /** Tile media; also what the detail waits on (at the tile's `sizes`) when it lists no `sources`. */
   media: DossierMedia;
   /** The detail's own media as rendered (`{ src, srcSet?, sizes? }`): when given, the detail waits on these instead of `media`. */
@@ -152,6 +159,8 @@ export type DossierItem = {
   board?: DossierItemBoard;
   /** The live source of a feed board; set `entries` to `feed.entries`. */
   feed?: DossierFeed;
+  /** Feed card design (prototype): "ribbon" (a), "editions" (b), "days" (c). Default: the picture tiles. */
+  feedCards?: DossierFeedCards;
 };
 
 /** An optional level above the items: a symmetric choice between them, with its own view and URL. */

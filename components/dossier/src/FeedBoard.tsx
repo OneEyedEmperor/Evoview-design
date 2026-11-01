@@ -16,7 +16,7 @@ import { GhostAction, PrimaryPlate } from "../controls";
 import { ChapterFigure, ChapterHead, DossierChapter } from "./Chapters";
 import { feedOf, feedPageEntries, feedTileSizes, feedTileSource } from "./feed";
 import { isVideo, TILE_HOVER_QUERY, toSource } from "./hooks";
-import type { DossierEntry, DossierFeedCopy, DossierItem, DossierMedia, DossierTileMedia } from "./types";
+import type { DossierEntry, DossierFeedCards, DossierFeedCopy, DossierItem, DossierMedia, DossierTileMedia } from "./types";
 
 /** What a feed board view remembers while the dossier stays open (a detail and back): batches shown, scroll. */
 export type FeedMemory = { through?: number; scroll?: number };
@@ -52,6 +52,7 @@ const SENTINEL_MARGIN = 600;
  */
 export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMedia, entryHref, pageHref, onEntry, onPage, registerTile }: FeedBoardProps) {
   const feed = feedOf(item);
+  const cards = item.feedCards;
   const hydrated = useHydrated();
   const tileHover = useMediaQuery(TILE_HOVER_QUERY, true);
   const [through, setThroughState] = useState(() => Math.max(start, memory.through ?? start));
@@ -153,7 +154,7 @@ export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMe
   };
 
   return (
-    <div className="evd-feed" data-tile-media={tileMedia}>
+    <div className="evd-feed" data-tile-media={tileMedia} data-cards={cards}>
       {feed.fresh > 0 && start === 1 && (
         <div className="evd-feed__fresh">
           <button type="button" className="evd-feed__fresh-pill" data-ev-jelly="" aria-label={copy.freshAria(feed.fresh)} onClick={showFresh}>
@@ -167,14 +168,26 @@ export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMe
           {copy.newer}
         </FeedLink>
       )}
-      <div ref={boardRef} className="evd-board" role="group" aria-label={label} data-layout="feed" data-tile-media={tileMedia} data-revealed="">
-        {batches.map((batch) => {
+      <div ref={boardRef} className="evd-board" role="group" aria-label={label} data-layout="feed" data-tile-media={tileMedia} data-cards={cards} data-revealed="">
+        {batches.map((batch, b) => {
+          const parity = b % 2 === 0 ? "odd" : "even";
           if (!batch.entries) {
-            return Array.from({ length: feed.pageSize }, (_, i) => <span key={`ghost-${batch.page}-${i}`} className="evd-feed__ghost" aria-hidden="true" />);
+            const ghosts = Array.from({ length: feed.pageSize }, (_, i) => <span key={`ghost-${batch.page}-${i}`} className="evd-feed__ghost" aria-hidden="true" />);
+            return cards ? (
+              <div key={`ghosts-${batch.page}`} className="evd-feed__batch" data-parity={parity} data-ghosts="">
+                {ghosts}
+              </div>
+            ) : (
+              ghosts
+            );
           }
+          const prev = batches[b - 1]?.entries;
           return (
             <FeedBatch
               key={`batch-${batch.page}`}
+              cards={cards}
+              parity={parity}
+              prevDay={prev?.[prev.length - 1]?.published?.iso}
               page={batch.page}
               entries={batch.entries}
               first={batch.page === start}
@@ -224,6 +237,11 @@ export function FeedBoard({ item, start, memory, scrollRoot, label, copy, tileMe
 }
 
 type FeedBatchProps = {
+  cards?: DossierFeedCards;
+  /** Place of the batch on the board (alternating sheets). */
+  parity: "odd" | "even";
+  /** Day of the previous batch's last entry: a day running on across the seam stays one group. */
+  prevDay?: string;
   page: number;
   entries: DossierEntry[];
   /** The view's own page: revealed with the overview (its gate and the board's Signature entrance). */
@@ -240,7 +258,7 @@ type FeedBatchProps = {
 };
 
 /** An appended batch waits on its own media (decoded, or failed: the tile keeps its well), never on another's. */
-function FeedBatch({ entries, first, offset, offsets, tileHover, copy, entryHref, onEntry, registerTile, onRevealed }: FeedBatchProps) {
+function FeedBatch({ cards, parity, prevDay, entries, first, offset, offsets, tileHover, copy, entryHref, onEntry, registerTile, onRevealed }: FeedBatchProps) {
   const sources = useMemo(() => entries.map((e) => feedTileSource(e.media)), [entries]);
   const gate = useMediaReady(!first, sources);
   const shown = first || gate.ready || gate.failed;
@@ -249,7 +267,7 @@ function FeedBatch({ entries, first, offset, offsets, tileHover, copy, entryHref
   useEffect(() => {
     if (shown) onRevealedRef.current();
   }, [shown]);
-  return entries.map((entry, i) => (
+  const tile = (entry: DossierEntry, i: number) => (
     <RouteLink
       key={entry.id}
       ref={(el) => registerTile(i, el)}
@@ -258,28 +276,118 @@ function FeedBatch({ entries, first, offset, offsets, tileHover, copy, entryHref
       className="evd-tile"
       data-enter={first ? "board" : shown ? "batch" : undefined}
       data-held={!shown || undefined}
+      data-lead={(cards === "editions" && i === 0) || undefined}
       disabled={!shown}
       draggable={false}
       aria-label={copy.open(offset + i + 1, entry.title)}
       style={first ? offsets(i) : ({ ["--evd-n" as string]: Math.min(i, 5) + 1 } as CSSProperties)}
     >
-      <FeedMedia media={entry.media} lazy={!first} />
+      {cards ? (
+        <FeedCard cards={cards} entry={entry} lazy={!first} lead={cards === "editions" && i === 0} />
+      ) : (
+        <>
+          <FeedMedia media={entry.media} lazy={!first} />
+          <span className="evd-tile__grade" aria-hidden="true" />
+          <span className="evd-tile__scrim" aria-hidden="true" />
+          <span className="evd-tile__shine" aria-hidden="true" />
+          <span className="evd-tile__edge" aria-hidden="true" />
+          <span className="evd-tile__caption">
+            {entry.kicker && (
+              <span className="ev-t-readout evd-tile__kicker">
+                <TextFill hoverWithin={tileHover ? ".evd-tile" : undefined} hoverInk={SIGNAL} withFocus={false}>
+                  {entry.kicker}
+                </TextFill>
+              </span>
+            )}
+            <span className="evd-tile__title">{entry.title}</span>
+          </span>
+        </>
+      )}
+    </RouteLink>
+  );
+  if (!cards) return entries.map(tile);
+  if (cards !== "days") {
+    return (
+      <div className="evd-feed__batch" data-parity={parity}>
+        {entries.map(tile)}
+      </div>
+    );
+  }
+  /* Days: consecutive entries of one publication day form one joined group; a day running on across the seam
+     continues the previous batch's group (no gap). */
+  const groups: { day: string | undefined; start: number }[] = [];
+  entries.forEach((entry, i) => {
+    const day = entry.published?.iso;
+    if (i === 0 || day !== entries[i - 1].published?.iso) groups.push({ day, start: i });
+  });
+  return (
+    <div className="evd-feed__batch" data-parity={parity}>
+      {groups.map((group, g) => {
+        const end = groups[g + 1]?.start ?? entries.length;
+        return (
+          <div key={group.start} className="evd-fc-day" data-continues={(g === 0 && !!prevDay && prevDay === group.day) || undefined}>
+            {entries.slice(group.start, end).map((entry, j) => tile(entry, group.start + j))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A feed card's own composition: the picture, the headline, then what and when (never above the headline). */
+function FeedCard({ cards, entry, lazy, lead }: { cards: DossierFeedCards; entry: DossierEntry; lazy: boolean; lead: boolean }) {
+  const excerpt = entry.description;
+  const meta = [entry.section, entry.published?.label].filter(Boolean).join(" · ");
+  const layers = (
+    <>
+      <FeedMedia media={entry.media} lazy={lazy} />
       <span className="evd-tile__grade" aria-hidden="true" />
       <span className="evd-tile__scrim" aria-hidden="true" />
       <span className="evd-tile__shine" aria-hidden="true" />
-      <span className="evd-tile__edge" aria-hidden="true" />
-      <span className="evd-tile__caption">
-        {entry.kicker && (
-          <span className="ev-t-readout evd-tile__kicker">
-            <TextFill hoverWithin={tileHover ? ".evd-tile" : undefined} hoverInk={SIGNAL} withFocus={false}>
-              {entry.kicker}
-            </TextFill>
-          </span>
-        )}
+    </>
+  );
+  if (cards === "editions") {
+    return (
+      <>
+        {layers}
+        <span className="evd-tile__edge" aria-hidden="true" />
+        <span className="evd-tile__caption">
+          <span className="evd-tile__title">{entry.title}</span>
+          {lead && excerpt && <span className="evd-fc__dek">{excerpt}</span>}
+          {meta && <span className="evd-fc__meta">{meta}</span>}
+        </span>
+      </>
+    );
+  }
+  if (cards === "ribbon") {
+    return (
+      <>
+        <span className="evd-fc__well">
+          {layers}
+          <span className="evd-tile__edge" aria-hidden="true" />
+        </span>
+        <span className="evd-fc__ribbon">
+          <span className="evd-tile__title">{entry.title}</span>
+          {excerpt && <span className="evd-fc__dek">{excerpt}</span>}
+          {meta && <span className="evd-fc__meta">{meta}</span>}
+        </span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="evd-fc__thumb">{layers}</span>
+      <span className="evd-fc__text">
         <span className="evd-tile__title">{entry.title}</span>
+        {excerpt && <span className="evd-fc__dek">{excerpt}</span>}
       </span>
-    </RouteLink>
-  ));
+      <span className="evd-fc__when">
+        {entry.published && <span className="evd-fc__date">{entry.published.label}</span>}
+        {entry.section && <span className="evd-fc__meta">{entry.section}</span>}
+      </span>
+      <span className="evd-tile__edge" aria-hidden="true" />
+    </>
+  );
 }
 
 function FeedMedia({ media, lazy }: { media: DossierMedia; lazy: boolean }) {
@@ -325,6 +433,9 @@ export type DossierFeedArticle = {
   label?: string;
   /** The tile's readout: section, date ("Cave · 28 oct."). */
   kicker?: string;
+  /** Feed cards (prototype): section and publication day, shown after the headline. */
+  section?: string;
+  published?: DossierEntry["published"];
   media: DossierMedia;
   /** One or two sentences: the lead, and the view's meta description. */
   excerpt?: string;
@@ -347,12 +458,14 @@ export type DossierFeedArticle = {
  * detail waits on, and a direct load preloads, the candidate the hero shows, never the tile's.
  */
 export function feedEntry(article: DossierFeedArticle): DossierEntry {
-  const { id, title, label, kicker, media, excerpt, body, heading = "content", content, sources, closing } = article;
+  const { id, title, label, kicker, section, published, media, excerpt, body, heading = "content", content, sources, closing } = article;
   return {
     id,
     title,
     label,
     kicker,
+    section,
+    published,
     media,
     heading,
     description: excerpt,

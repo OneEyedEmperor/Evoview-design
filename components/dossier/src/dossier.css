@@ -1247,3 +1247,164 @@ a.evd-tile { -webkit-user-drag: none; -webkit-touch-callout: none; }
 @media (min-width: 1024px) {
   @container evd-body (min-width: 900px) { .evd-prose { margin-left: calc(0.72 / 2 * 100%); } }
 }
+
+/* ── Feed cards (prototype, `item.feedCards`): each batch is its own block (`.evd-feed__batch`), the board a column of
+   batches. Headline first, then what and when: never a label above the headline, never a line between stories. */
+.evd-board[data-layout="feed"][data-cards] { display: flex; flex-direction: column; }
+.evd-feed__batch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@container evd-body (min-width: 600px) { .evd-feed__batch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@container evd-body (min-width: 900px) { .evd-feed__batch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.evd-feed__batch > :is(.evd-tile, .evd-feed__ghost) { grid-column: auto; }
+.evd-feed[data-cards] .evd-board .evd-tile .evd-tile__title { font-size: max(16px, 1.25em); line-height: 0.98; }
+.evd-fc__dek {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ev-fg-65);
+  font-family: var(--ev-font-body);
+  font-size: max(13px, 0.875em);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: pretty;
+}
+.evd-fc__meta { color: var(--ev-fg-55); font-family: var(--ev-font-body); font-size: max(13px, 0.8125em); font-weight: 500; line-height: 1.35; }
+/* An appended batch: the nested picture fades, the copy rises (the same pour-in as the picture tiles). */
+.evd-tile[data-enter="batch"] :is(.evd-fc__well, .evd-fc__thumb) { animation: evd-fade-in 600ms var(--ev-ease) calc((var(--evd-n, 1) - 1) * 80ms) backwards; }
+.evd-tile[data-enter="batch"] > :is(.evd-fc__ribbon, .evd-fc__text, .evd-fc__when) { animation: evd-feed-rise 600ms var(--ev-ease-cinematic) calc((var(--evd-n, 1) - 1) * 80ms + 60ms) backwards; }
+
+/* A · Ribbon: the headline leaves the picture. Media well over a tonal caption ribbon, split by the seam (the orb-seam
+   card without the orb, RULES §1): headline, dek, then section · day pinned to the ribbon's foot, so headlines start on
+   one line and days end on one line across a row. Batches are parted by air only. */
+.evd-feed[data-cards="ribbon"] .evd-board { gap: 4.5em; }
+.evd-feed[data-cards="ribbon"] .evd-board .evd-tile .evd-tile__title { font-size: max(17px, 1.5em); }
+.evd-feed[data-cards="ribbon"] .evd-feed__batch { row-gap: 1.75em; }
+.evd-feed[data-cards="ribbon"] .evd-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375em;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.evd-feed[data-cards="ribbon"] .evd-tile:is(:hover, :focus-visible) { box-shadow: none; }
+.evd-fc__well {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid color-mix(in oklab, var(--dossier-signal) 22%, transparent);
+  border-radius: var(--ev-radius-surface);
+  background: var(--ev-well);
+  transition: border-color 240ms var(--ev-ease);
+}
+.evd-fc__ribbon {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 0.65em;
+  padding: 1.15em 1.25em 1.2em;
+  border-radius: var(--ev-radius-surface);
+  background: var(--ev-surface-list, #141416);
+  transition: background-color 240ms var(--ev-ease);
+}
+.evd-fc__ribbon > .evd-fc__meta { margin-top: auto; padding-top: 0.4em; }
+.evd-feed[data-cards="ribbon"] .evd-tile__scrim { background: linear-gradient(to top, rgb(0 0 0 / 0.35), transparent 45%); }
+.evd-feed[data-cards="ribbon"] .evd-feed__ghost { aspect-ratio: 14 / 15; border: 0; }
+@media (hover: hover) and (min-width: 1024px) {
+  .evd-feed[data-cards="ribbon"] .evd-tile:hover .evd-fc__well { border-color: var(--dossier-signal); }
+  .evd-feed[data-cards="ribbon"] .evd-tile:hover .evd-fc__ribbon { background: var(--ev-surface-list-alt, #18181a); }
+}
+@container evd-body (max-width: 599px) {
+  .evd-feed[data-cards="ribbon"] .evd-board { gap: 2.5em; }
+  .evd-feed[data-cards="ribbon"] .evd-feed__batch { row-gap: 1.25em; }
+  .evd-feed[data-cards="ribbon"] .evd-board .evd-tile .evd-tile__title { font-size: 18px; -webkit-line-clamp: 3; }
+  .evd-fc__ribbon { padding: 0.9em 1em 1em; }
+}
+
+/* B · Editions: every batch is an edition on its own tonal sheet (two steps, alternating), opened by its lead story at
+   double scale with its dek; the lead changes side from one edition to the next. Stories keep the headline on the
+   picture, section · day under it. */
+.evd-feed[data-cards="editions"] .evd-board { gap: 1.25em; }
+.evd-feed[data-cards="editions"] .evd-feed__batch {
+  grid-auto-flow: dense;
+  padding: 12px;
+  border-radius: calc(var(--ev-radius-surface) + 12px);
+  background: var(--ev-surface-list, #141416);
+}
+.evd-feed[data-cards="editions"] .evd-feed__batch[data-parity="even"] { background: color-mix(in oklab, #fff 12%, var(--dossier-shell, #0c0c0d)); }
+.evd-feed[data-cards="editions"] .evd-feed__batch > :is(.evd-tile, .evd-feed__ghost) { aspect-ratio: 4 / 3; }
+.evd-feed[data-cards="editions"] .evd-feed__batch > :is(.evd-tile[data-lead], .evd-feed__ghost:first-child) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+@container evd-body (min-width: 900px) {
+  .evd-feed[data-cards="editions"] .evd-feed__batch > :is(.evd-tile[data-lead], .evd-feed__ghost:first-child) { grid-column: 1 / span 2; grid-row: 1 / span 2; aspect-ratio: auto; }
+  .evd-feed[data-cards="editions"] .evd-feed__batch[data-parity="even"] > :is(.evd-tile[data-lead], .evd-feed__ghost:first-child) { grid-column: 2 / span 2; }
+}
+.evd-feed[data-cards="editions"] .evd-tile__caption { gap: 0.6em; }
+.evd-feed[data-cards="editions"] .evd-fc__meta { color: rgb(255 255 255 / 0.62); }
+.evd-feed[data-cards="editions"] .evd-board .evd-tile[data-lead] .evd-tile__title { font-size: max(22px, 2.25em); letter-spacing: -0.025em; line-height: 0.94; -webkit-line-clamp: 4; }
+.evd-feed[data-cards="editions"] .evd-tile[data-lead] .evd-tile__caption { padding: 2em 2.25em 1.9em; gap: 0.8em; }
+.evd-feed[data-cards="editions"] .evd-tile[data-lead] .evd-fc__dek { max-width: 34em; color: rgb(255 255 255 / 0.82); font-size: max(14px, 1em); -webkit-line-clamp: 3; }
+.evd-feed[data-cards="editions"] .evd-tile[data-lead] .evd-tile__scrim { background: linear-gradient(to top, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.08) 78%); }
+@container evd-body (max-width: 599px) {
+  .evd-feed[data-cards="editions"] .evd-board { gap: 1em; }
+  .evd-feed[data-cards="editions"] .evd-feed__batch { padding: 8px; border-radius: calc(var(--ev-radius-surface) + 8px); }
+  .evd-feed[data-cards="editions"] .evd-feed__batch > :is(.evd-tile, .evd-feed__ghost) { aspect-ratio: 16 / 10; }
+  .evd-feed[data-cards="editions"] .evd-feed__batch > :is(.evd-tile[data-lead], .evd-feed__ghost:first-child) { aspect-ratio: 4 / 5; }
+  .evd-feed[data-cards="editions"] .evd-board .evd-tile .evd-tile__title { font-size: 18px; -webkit-line-clamp: 3; }
+  .evd-feed[data-cards="editions"] .evd-board .evd-tile[data-lead] .evd-tile__title { font-size: 26px; -webkit-line-clamp: 4; }
+  .evd-feed[data-cards="editions"] .evd-tile[data-lead] .evd-tile__caption { padding: 16px 16px 18px; }
+}
+
+/* C · Days: a river of story rows. Rows of one publication day are joined on alternating tonal steps; days are parted
+   by air; the day reads down a right-hand column in the display voice. A batch adds rows, never a break of its own. */
+.evd-feed[data-cards="days"] .evd-feed__batch { display: contents; }
+.evd-fc-day { display: flex; flex-direction: column; overflow: hidden; margin-top: 2em; border-radius: var(--ev-radius-surface); }
+.evd-feed[data-cards="days"] .evd-feed__batch:first-child > .evd-fc-day:first-child,
+.evd-fc-day[data-continues] { margin-top: 0; }
+.evd-fc-day[data-continues] { border-top-left-radius: 0; border-top-right-radius: 0; }
+.evd-feed[data-cards="days"] .evd-tile {
+  display: grid;
+  grid-template-areas: "thumb text when";
+  grid-template-columns: 15em minmax(0, 1fr) 8em;
+  align-items: start;
+  column-gap: 1.75em;
+  padding: 0.625em;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--ev-surface-list, #141416);
+  transition: background-color 240ms var(--ev-ease);
+}
+.evd-feed[data-cards="days"] .evd-fc-day > .evd-tile:nth-child(even) { background: var(--ev-surface-list-alt, #18181a); }
+.evd-feed[data-cards="days"] .evd-tile:is(:hover, :focus-visible) { box-shadow: none; }
+.evd-fc__thumb { position: relative; isolation: isolate; grid-area: thumb; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 0.5em; background: var(--ev-well); }
+.evd-feed[data-cards="days"] .evd-tile__scrim { background: none; }
+.evd-fc__text { display: flex; grid-area: text; flex-direction: column; gap: 0.6em; max-width: 44em; padding-top: 0.5em; }
+.evd-feed[data-cards="days"] .evd-board .evd-tile .evd-tile__title { font-size: max(17px, 1.4em); -webkit-line-clamp: 2; }
+.evd-fc__when { display: flex; grid-area: when; flex-direction: column; align-items: flex-end; gap: 0.3em; padding: 0.5em 0.6em 0 0; text-align: right; }
+.evd-fc__date { color: var(--ev-fg-90); font-family: var(--ev-font-display); font-size: max(15px, 1.2em); font-weight: 900; letter-spacing: -0.01em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.evd-feed[data-cards="days"] .evd-feed__ghost { height: 10.6em; aspect-ratio: auto; border: 0; border-radius: 0; }
+.evd-feed[data-cards="days"] .evd-feed__ghost:first-child { margin-top: 2em; }
+@media (hover: hover) and (min-width: 1024px) {
+  .evd-feed[data-cards="days"] .evd-fc-day > .evd-tile:hover { background: color-mix(in oklab, #fff 7%, var(--ev-surface-list, #141416)); }
+}
+@container evd-body (max-width: 899px) {
+  .evd-feed[data-cards="days"] .evd-tile { grid-template-columns: 12em minmax(0, 1fr) 6.5em; column-gap: 1.25em; }
+}
+@container evd-body (max-width: 599px) {
+  .evd-fc-day { margin-top: 1.5em; }
+  .evd-feed[data-cards="days"] .evd-tile {
+    grid-template-areas: "thumb text" "thumb when";
+    grid-template-columns: 38% minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 12px;
+    padding: 8px;
+  }
+  .evd-feed[data-cards="days"] .evd-fc__dek { display: none; }
+  .evd-feed[data-cards="days"] .evd-board .evd-tile .evd-tile__title { font-size: 16px; -webkit-line-clamp: 4; }
+  .evd-fc__text { padding-top: 2px; }
+  .evd-fc__thumb { aspect-ratio: 1; }
+  .evd-fc__when { flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 0 2px; text-align: left; }
+  .evd-fc__date { font-size: 13px; }
+  .evd-feed[data-cards="days"] .evd-feed__ghost { height: 120px; }
+}
