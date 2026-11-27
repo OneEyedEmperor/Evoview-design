@@ -47,7 +47,8 @@ export type ProcessSequenceCopy = {
   title: ReactNode;
   /** Accessible name of the segmented instrument and of the phone index. */
   instrumentLabel: string;
-  status: { idle: string; active: string; complete: string };
+  /** `next` is optional (configs written before 1.10.0 omit it; the package falls back to "Prochaine" / "Next"). */
+  status: { idle: string; active: string; complete: string; next?: string };
   /** Spoken step position, e.g. "Étape 2 sur 4". */
   stepOf: (current: number, total: number) => string;
   /** Appended to a card's accessible name when it opens the dossier. */
@@ -83,7 +84,9 @@ export type ProcessSequenceConfig = {
   attribution?: { enabled: boolean; href?: string | null };
 };
 
-export type StepState = "idle" | "active" | "complete";
+/** A card's state: `idle` pending, `next` the next target (a still board's explicit `states` only), `active` current, `complete` done. */
+export const STEP_STATES = ["complete", "active", "next", "idle"] as const;
+export type StepState = (typeof STEP_STATES)[number];
 
 /** An open step dossier (docs/CRAWLABLE-MODALS.md §1): a step id, level 1. Only steps with `detail` are views. */
 export type ProcessSequenceView = { step: string };

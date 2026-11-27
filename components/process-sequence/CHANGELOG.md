@@ -1,5 +1,28 @@
 # process-sequence changelog
 
+## 1.10.0
+
+Additive, opt-in. **Requires `controls` ≥ 1.7.0** (`SegmentedProgress`
+`isNext`); foundation ≥ 1.14.0 unchanged. Boards without `states` render
+identically.
+
+- **Still board driven by real progress**: `states?: StepState[]` on
+  `ProcessSequence`, honoured with `autoplay={false}` and one entry per
+  step. The board shows exactly those states, opens seeded at the `active`
+  step (else the first `next`, else the first `idle`; re-seeded when the
+  host changes it), accepts no active step, and the instrument mirrors the
+  states as a readout (no jump). Card clicks only open; on phones the index
+  chooses the monitor card (`aria-pressed`).
+- **`next` state**: `StepState` gains `"next"` (`STEP_STATES` exported): a
+  neutral 1px foreground frame, lighter veil, title fg/.65, the number orb
+  ringed; on phones a framed index control. Never the accent.
+- Config changes (client-owned `process-sequence.config.tsx`, not
+  overwritten by sync): the template's FR / EN `status` gain `next`
+  ("Prochaine" / "Next"). `ProcessSequenceCopy.status.next` is optional
+  (package `types.ts`): older configs compile and fall back to those
+  strings; add the key by hand to translate it.
+- Showcase: a second scene, a still board driven by a client's progress.
+
 ## 1.9.1
 
 Fixes. No API or config change. Requires nothing new.

@@ -31,8 +31,12 @@ restyled away; changing them is a library change (RULES §13).
   inversion ribbon** wiped in L → R 700 ms, title typed in 800 ms, 2px
   progress (desktop), description at +800 ms; complete: 1px accent frame,
   band collapses (350 ms) to a full-bleed dimmed media tile, centred
-  `completionMark` drawn in ≈ 1 s. No status pills, corner readouts, tilt or
-  shine: state words live in the accessible names only.
+  `completionMark` drawn in ≈ 1 s; next (still boards with explicit
+  `states`, 1.10.0): a neutral 1px foreground frame (never the accent), the
+  pending card one step more present (lighter veil, title fg/.65, the number
+  orb ringed in white), and on phones a framed index control. No status
+  pills, corner readouts, tilt or shine: state words live in the accessible
+  names only.
 - **Active = contrast, not accent** (paper on dark, ink on light); the accent
   encodes completion only.
 - **Phone changes the mechanism**: 2 × 2 index of ≥ 52px controls (orb with
@@ -79,6 +83,9 @@ the link while evoview.be isn't live (the mark stays, unlinked, named
 - `completionMark`: `COMPLETION_MARKS` — `check` · `numeral` · `icon`
   (`step.mark`, falls back to check).
 - `autoplay`: timed board (default) or `false`, a click-driven still board.
+- Still board driven by real progress (1.10.0): `states` (one
+  `STEP_STATES` value per step: `complete` · `active` · `next` · `idle`)
+  with `autoplay={false}`.
 - Step detail: the built-in step dossier (default, steps with `detail`) or
   `onOpen` (host's own view; no mark then).
 
@@ -132,6 +139,7 @@ type ProcessSequenceProps = {
   config: ProcessSequenceConfig;
   tone?: "dark" | "light";           // chapter environment; the ribbon inverts it
   autoplay?: boolean;                 // default true; false = click-driven still board
+  states?: StepState[];               // still board only: each step's state from the host (1.10.0)
   onOpen?: (step, index) => void;     // replaces the built-in dossier
   dossier?: boolean;                  // default true (steps with `detail`)
   chapter?: boolean;                  // default true: cinematic padding + tone background + top spill;
@@ -151,7 +159,7 @@ type ProcessSequenceConfig = {
            detail?: { heading: string[]; intro; items: string[] /* ≤ 42 chars */; objective? } }[];
   durations?: number[];               // used only if length === steps.length
   completionMark?: "check" | "numeral" | "icon";   // icon = step.mark (falls back to check)
-  copy: { title; instrumentLabel; status: { idle; active; complete };
+  copy: { title; instrumentLabel; status: { idle; active; complete; next? /* 1.10.0, default "Prochaine" / "Next" */ };
           stepOf(c, t); openHint; dossier: { label; close; previous; next; progress; objective; loading; failed; retry };
           attributionLabel };
   cta?: { label; href?; onClick? };   // last dossier step
@@ -200,6 +208,36 @@ whose server HTML carries the step's full copy.
   canonical / hreflang, no `inert`), then in a browser: every view by click
   and by URL, Back / Forward / Escape, Ctrl-click opens the URL in a new tab,
   the board clock stays paused under a deep-linked dossier.
+
+## Still board with real progress (`states`, 1.10.0)
+
+For a page that follows a real journey (a guide's chapter, a build, a
+course): the host gives each step's state and the board shows exactly
+that, opening on the reader's step.
+
+```tsx
+<ProcessSequence
+  config={config}
+  autoplay={false}
+  states={["complete", "active", "next", "idle"]}   // StepState per step; your "current" = "active", "pending" = "idle"
+  dossier={false}
+  onOpen={(step) => openStepView(step.id)}         // a click opens; it never changes the states
+  chapter={false}
+/>
+```
+
+- Honoured only with `autoplay={false}` and one state per step (otherwise
+  ignored: the board derives states from its own phase, as before).
+- Seed: the step marked `active`, else the first `next`, else the first
+  `idle` (phones show that card on the monitor; a host changing `states`
+  re-seeds it). No `active` step is fine: no ribbon, no current cell.
+- The instrument mirrors the states (complete cells in the accent, the
+  current one in the foreground, `next` at 30 % foreground with a frame)
+  and is a readout, not a jump control. Card clicks call `onOpen` (or open
+  the built-in dossier) and never re-seed. On phones the index chooses the
+  card on the monitor (`aria-pressed`), states unchanged.
+- Spoken status per card / index control: `copy.status[state]`, `next`
+  falling back to "Prochaine" / "Next" for configs written before 1.10.0.
 
 ## Behaviour
 
@@ -257,3 +295,8 @@ whose server HTML carries the step's full copy.
    new tab.
 7. With URLs: the "Crawlable views" checks above (`pnpm verify:ssr` in the
    library).
+8. Still board (`states`, showcase second scene): each desk position shows
+   complete / active / next / idle cards and the same cells; "Handed over"
+   completes all; the next card reads above pending with the default,
+   indigo and yellow accents; phone index chooses the monitor card without
+   changing states; no horizontal overflow at 390.

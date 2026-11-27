@@ -263,6 +263,64 @@
 }
 .ev-gauge__cell[data-on] { background: currentColor; }
 
+/* Section bars (RULES §3): one bar per page section under a title, only the
+   current one lit, the rest a step off the ground. The title holding the
+   row becomes a two-row grid sized by its text, so the row spans exactly
+   the title's width; thickness, gap and air are in the title's em. Lit in
+   the signal; as the separator between title and lead, in the foreground.
+   Zero-specificity host rule: a centred title adds its own centring. */
+:where(:has(> .ev-bars)) { display: grid; width: fit-content; max-width: 100%; }
+.ev-bars {
+  --ev-bars-h: 0.12em;
+  --ev-bars-gap: 0.06em;
+  --ev-bars-air: 0.42em;
+  --ev-bars-rest: var(--ev-line-strong);
+  --ev-bars-lit: var(--ev-accent-signal);
+  display: grid;
+  grid-template-columns: repeat(var(--ev-bars-n, 4), minmax(0, 1fr));
+  gap: var(--ev-bars-gap);
+  margin-top: var(--ev-bars-air);
+}
+.ev-bars[data-role="separator"] { --ev-bars-lit: var(--ev-fg); }
+.ev-bars__bar {
+  position: relative;
+  height: var(--ev-bars-h);
+  border-radius: 999px;
+  background: var(--ev-bars-rest);
+}
+.ev-bars__bar[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ev-bars-lit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--ev-dur-cinematic) var(--ev-ease-cinematic) 150ms;
+}
+.ev-bars[data-seen] .ev-bars__bar[data-on]::after { transform: none; }
+/* Without script the lit bar stands drawn. */
+@media (scripting: none) { .ev-bars__bar[data-on]::after { transform: none; } }
+.ev-bars__dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: calc(2.6 * var(--ev-bars-h));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ev-bars-dot);
+  box-shadow: 0 0 calc(2 * var(--ev-bars-h)) color-mix(in srgb, var(--ev-bars-dot) 80%, transparent);
+  opacity: 0;
+  translate: -50% -50%;
+}
+.ev-bars[data-seen] .ev-bars__dot { animation: ev-bars-blink 1s ease-in-out 1050ms infinite; }
+.ev-bars[data-ev-paused] .ev-bars__dot { animation-play-state: paused; }
+@keyframes ev-bars-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
 .ev-attribution {
   position: relative;
   display: inline-flex;

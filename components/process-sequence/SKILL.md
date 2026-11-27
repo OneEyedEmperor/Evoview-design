@@ -1,6 +1,6 @@
 ---
 name: evoview-process-sequence
-description: Evoview process-sequence — a timed step board (split heading with segmented instrument, three-state step cards drawn by frame + paper inversion, Z-order column stacks, phone index + monitor) and its step dossier modal, accent-driven from the host --primary. Use when a client page needs to present a method, process, timeline or "how we work" section in the Evoview style. Triggers on "evoview process", "process sequence", "méthode", "how we work section", "step board", "timed steps".
+description: Evoview process-sequence — a timed step board (split heading with segmented instrument, three-state step cards drawn by frame + paper inversion, Z-order column stacks, phone index + monitor) and its step dossier modal, accent-driven from the host --primary. Use when a client page needs to present a method, process, timeline or "how we work" section in the Evoview style. Triggers on "evoview process", "process sequence", "méthode", "how we work section", "step board", "timed steps", "progress board", "reader's step", "next step state".
 ---
 
 # Evoview process-sequence
@@ -20,7 +20,9 @@ choreography + the approved mark in the dossier stage). Keep both.
   index + monitor, the 5/12 : 7/12 dossier, motif replacements, the stage
   mark. Changes go into the library, never the client.
 - **Select** (README "Variations"): `COMPLETION_MARKS`, `autoplay`,
-  built-in dossier or `onOpen`.
+  built-in dossier or `onOpen`, a still board driven by real progress
+  (`autoplay={false}` + `states`, `STEP_STATES`: complete / active / next /
+  idle; README "Still board with real progress").
 - **Invent** (README "Expression"): steps (3–6), copy, media, marks,
   durations, CTA, tone, accent.
 

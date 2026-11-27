@@ -127,3 +127,8 @@
 .ctl-flow__contact { display: grid; gap: 14px; max-width: 28em; }
 .ctl-flow__body { color: var(--ev-fg-65); }
 .ctl-flow__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Disclosures — group controls (host-owned) above the tiles */
+.ctl-disclosures { display: grid; gap: 18px; }
+.ctl-disclosures__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+@media (max-width: 520px) { .ctl-disclosures__bar .evc-seg { display: grid; width: 100%; } }

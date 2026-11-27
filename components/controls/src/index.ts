@@ -8,7 +8,18 @@ export { OptionChip, OptionRow, ChipGroup, OptionRows, CheckOrb, StepMark, Tag, 
 export type { OptionChipProps, OptionRowProps, ChipGroupProps, OptionRowsProps, ChoiceOption, StepState, TagProps } from "./Choices";
 export { UnderlineField, FieldGrid, Switch, SegmentedControl } from "./Fields";
 export type { UnderlineFieldProps, SwitchProps, SegmentedControlProps, SegmentOption } from "./Fields";
-export { SegmentedProgress } from "./Progress";
+export { SegmentedProgress, PROGRESS_CELL_STATES } from "./Progress";
 export type { SegmentedProgressProps, ProgressCellState } from "./Progress";
-export { ControlsProvider, useControlsCopy } from "./copy";
+export { DisclosureRows, useDisclosure, DISCLOSURE_SURFACES, DISCLOSURE_COLUMNS } from "./Disclosure";
+export type {
+  DisclosureRowsProps,
+  DisclosureItem,
+  DisclosureOptions,
+  DisclosureState,
+  DisclosureChange,
+  DisclosureAction,
+  DisclosureSurface,
+  DisclosureColumns,
+} from "./Disclosure";
+export { ControlsProvider, useControlsCopy, useStepStatus } from "./copy";
 export { buildControlsConfig, type ControlsConfig, type ControlsCopy, type Locale } from "./controls.config";

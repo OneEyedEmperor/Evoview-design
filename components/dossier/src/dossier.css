@@ -1023,6 +1023,12 @@ a.evd-tile { -webkit-user-drag: none; -webkit-touch-callout: none; }
 @media (min-width: 1024px) {
   @container evd-body (min-width: 900px) { .evd-rail > .evd-rows { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; } }
 }
+/* Collapsible rows (`ChapterRows collapsible`, controls DisclosureRows): the chapter's list tones, the same
+   placement under the heading's copy column (two columns of tiles take the rail). */
+.evd-disclosure { --evc-disclosure-row: var(--dossier-list); --evc-disclosure-row-alt: var(--dossier-list-alt); font-size: inherit; }
+@media (min-width: 1024px) {
+  @container evd-body (min-width: 900px) { .evd-rail > .evd-disclosure:not([data-columns="2"]) { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; } }
+}
 @media (min-width: 768px) {
   .evd-rows__row { grid-template-columns: 11em minmax(0, 1fr); column-gap: 1.5em; align-items: baseline; padding: 1.2em 1.75em 1.3em 1.5em; }
   .evd-rows--numbered .evd-rows__row { grid-template-columns: 2.5em 11em minmax(0, 1fr); }

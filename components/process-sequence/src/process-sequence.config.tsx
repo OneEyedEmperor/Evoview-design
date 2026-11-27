@@ -151,7 +151,7 @@ const COPY: Record<Locale, ProcessSequenceCopy> = {
   fr: {
     title: "Quatre étapes, un seul interlocuteur",
     instrumentLabel: "Progression de la méthode",
-    status: { idle: "À venir", active: "En cours", complete: "Terminée" },
+    status: { idle: "À venir", active: "En cours", complete: "Terminée", next: "Prochaine" },
     stepOf: (c, t) => `Étape ${c} sur ${t}`,
     openHint: "ouvrir le détail",
     dossier: {
@@ -170,7 +170,7 @@ const COPY: Record<Locale, ProcessSequenceCopy> = {
   en: {
     title: "Four steps, one point of contact",
     instrumentLabel: "Method progress",
-    status: { idle: "Upcoming", active: "In progress", complete: "Done" },
+    status: { idle: "Upcoming", active: "In progress", complete: "Done", next: "Next" },
     stepOf: (c, t) => `Step ${c} of ${t}`,
     openHint: "open the detail",
     dossier: {

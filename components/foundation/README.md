@@ -302,6 +302,40 @@ own buttons by selector; `createJelly(el)` returns the controller
 Icons: `ArrowRight`, `ArrowLeft`, `ArrowUpRight`, `Check`, `Close`,
 `Chevron dir`.
 
+Section bars (`SectionBars`, 1.17.0, RULES §3) — the page's sections as a
+row of bars under a title, only the current one lit. Optional and
+situational: use it where the page's sections are worth locating.
+
+```tsx
+<h2 className="ev-t-section">
+  Our method
+  <SectionBars count={5} current={2} />            {/* accent-lit (the signal) */}
+</h2>
+<h2 className="ev-t-section">
+  Our method
+  <SectionBars count={5} current={2} separator />  {/* title / lead separator: foreground-lit */}
+</h2>
+<p className="ev-t-lead">…</p>
+```
+
+`count` bars, `current` 1-based (0 lights none). Render it as the title's
+last child: the title becomes a two-row grid sized by its text
+(`:where(:has(> .ev-bars))`, zero specificity, so a centred title adds its
+own `justify-self` / `margin-inline: auto`), so the row spans exactly the
+title's width. Geometry in the title's em: bar `.12em`, gap `.06em`, air
+above `.42em` (`--ev-bars-h` / `--ev-bars-gap` / `--ev-bars-air`; finer on
+display words). Rest `--ev-bars-rest` (`--ev-line-strong`), lit
+`--ev-bars-lit`: the accent signal by default, the foreground with
+`separator` (then it is the scene's one allowed separator). The lit bar
+draws in once (900 ms cinematic, 150 ms delay) the first time the row is on
+screen with the document visible and no modal over the page
+(`useInViewPause` `once`); server HTML carries it at rest (drawn without
+script, `@media (scripting: none)`). Decorative (`aria-hidden`) unless
+`label` is given ("Section 2 of 5": `role="img"`). `dot` (a colour) adds a
+state dot (live, current page) centred on the lit bar that blinks once the
+bar has drawn, only while on screen (RULES §8: a free dot that carries a
+state, never a boxed REC dot).
+
 ## Motion policy (every package README must restate it)
 
 No `prefers-reduced-motion` branch (architecture skill): one full-motion
@@ -330,20 +364,26 @@ only (reservation strip, step dossier well); the mark never moves.
 ## Signature (preserve)
 
 Scale, radius roles, rhythm, motion tokens and the shared interaction
-primitives (liquid fill, press jelly, channel switch), tone values, accent
+primitives (liquid fill, press jelly, channel switch), the section bars'
+geometry and draw-in (one bar per section, only the current lit, the
+title's width), tone values, accent
 roles (signal only — never backgrounds, body text or a resting primary
 plate), the attribution placement (above). Changing them is a library change
 (RULES §13). Constraints: floors, the motion policy and pause model (above).
 
 ## Variations (select)
 
-None: foundation exposes tokens and primitives, not compositions.
+None: foundation exposes tokens and primitives, not compositions. The
+primitives' own switches are technical choices, not Variations
+(`SectionBars` `separator`: lit in the foreground as the title / lead
+separator, or in the accent).
 
 ## Expression (adapt)
 
 `--primary` / `--primary-foreground` (accent), `--font-heading` /
 `--font-body` / `--font-readout` if the client's typography replaces the
-Evoview voices, tone choice per section.
+Evoview voices, tone choice per section, whether a page uses section bars
+(and how many sections it counts).
 
 ## Host contract
 

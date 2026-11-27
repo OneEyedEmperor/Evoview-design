@@ -145,8 +145,9 @@ tokens and status, never for containers of copy. Commands are rectangular 12.
   on screen. Lit colour: the accent by default; when the row serves as the
   separator between the title and its lead (air ≈ `.42em` above), the
   foreground instead (ink on paper, white on night), and it counts as the
-  scene's one allowed separator. Reference: `SectionBars` in
-  `src/pages/library/Home.tsx`, `.lib-bars*` in `src/library/library.css`.
+  scene's one allowed separator. Use foundation's `SectionBars` (≥ 1.17.0;
+  `.ev-bars*` in `foundation.css`), as the library index does
+  (`src/pages/library/Home.tsx`).
 - **Text lists are segmented by tone, not lines and not bare spacing.** A list
   of text items (steps, schedule, facts, results, practical info) must never
   render as a column of plain text. Each item sits on a surface a step off the

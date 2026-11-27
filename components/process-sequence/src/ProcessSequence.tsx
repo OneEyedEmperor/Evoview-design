@@ -18,6 +18,15 @@ export type ProcessSequenceProps = Partial<RouteViewProps<ProcessSequenceView>> 
   tone?: "dark" | "light";
   /** Timed playback. Off = a still board driven only by clicks. */
   autoplay?: boolean;
+  /**
+   * Still board only (`autoplay={false}`): each step's state, given by the
+   * host (real progress), one per step. The board opens seeded at the step
+   * marked "active" (else the first "next", else the first "idle"), the
+   * instrument reads the same states and is not a jump control; on phones
+   * the index still chooses the card on the monitor. Ignored while autoplay
+   * runs or when the length differs from the steps.
+   */
+  states?: StepState[];
   /** Custom open handler; replaces the built-in dossier. */
   onOpen?: (step: ProcessStep, index: number) => void;
   /** Built-in `StepDossier` for steps that carry `detail`. Default true. */
@@ -38,6 +47,7 @@ export function ProcessSequence({
   config,
   tone = "dark",
   autoplay = true,
+  states,
   onOpen,
   dossier = true,
   chapter = true,
@@ -63,8 +73,18 @@ export function ProcessSequence({
     [config.durations, steps, n],
   );
 
+  // A still board may carry the host's explicit states (real progress).
+  const explicit = !autoplay && states && states.length === n ? states : null;
+  const seed = explicit ? seedIndex(explicit) : 0;
+
   // Phase 0…n-1 = active step; n = the neutral drain at the cycle boundary.
-  const [phase, setPhase] = useState(0);
+  // With explicit states it is only the step shown (phone monitor).
+  const [phase, setPhase] = useState(seed);
+  const [seeded, setSeeded] = useState(seed);
+  if (explicit && seed !== seeded) {
+    setSeeded(seed);
+    setPhase(seed);
+  }
   const [cycle, setCycle] = useState(0);
   const draining = phase >= n;
   const activeIndex = Math.min(phase, n - 1);
@@ -92,8 +112,12 @@ export function ProcessSequence({
     setPhase(i);
   };
 
-  const stateOf = (i: number): StepState => (draining ? (i === n - 1 ? "active" : "complete") : i < phase ? "complete" : i === phase ? "active" : "idle");
-  const completedBefore = (i: number) => i < Math.min(phase, n);
+  const stateOf = (i: number): StepState =>
+    explicit ? explicit[i] : draining ? (i === n - 1 ? "active" : "complete") : i < phase ? "complete" : i === phase ? "active" : "idle";
+  const completedBefore = (i: number) => (explicit ? explicit[i] === "complete" : i < Math.min(phase, n));
+  const statusOf = (st: StepState) => (st === "next" ? (copy.status.next ?? NEXT_STATUS[config.locale] ?? NEXT_STATUS.en) : copy.status[st]);
+  const explicitCurrent = explicit ? explicit.indexOf("active") : -1;
+  const allComplete = !!explicit && explicit.every((s) => s === "complete");
 
   // Dossier: the host's `view` when controlled, else our own.
   const builtIn = dossier && !onOpen;
@@ -145,7 +169,7 @@ export function ProcessSequence({
       clock={cardClock}
       runKey={runKey}
       mark={config.completionMark ?? "check"}
-      statusLabel={copy.status[stateOf(i)]}
+      statusLabel={statusOf(stateOf(i))}
       stepOf={copy.stepOf(i + 1, n)}
       loading={i === activeIndex && media.slow ? (media.failed ? copy.dossier.failed : copy.dossier.loading) : null}
       onOpen={openable(s) ? (el) => open(i, el) : undefined}
@@ -184,16 +208,28 @@ export function ProcessSequence({
                   </li>
                 ))}
               </ol>
-              <SegmentedProgress
-                count={n}
-                current={phase}
-                label={copy.instrumentLabel}
-                labels={steps.map((s, i) => `${i + 1} ${s.title}`)}
-                size="lg"
-                clock={draining ? undefined : clock}
-                fill={draining ? 1 : undefined}
-                onSelect={jump}
-              />
+              {explicit ? (
+                <SegmentedProgress
+                  count={n}
+                  current={allComplete ? n : explicitCurrent}
+                  label={copy.instrumentLabel}
+                  labels={steps.map((s, i) => `${i + 1} ${s.title}`)}
+                  size="lg"
+                  isComplete={(i) => explicit[i] === "complete"}
+                  isNext={(i) => explicit[i] === "next"}
+                />
+              ) : (
+                <SegmentedProgress
+                  count={n}
+                  current={phase}
+                  label={copy.instrumentLabel}
+                  labels={steps.map((s, i) => `${i + 1} ${s.title}`)}
+                  size="lg"
+                  clock={draining ? undefined : clock}
+                  fill={draining ? 1 : undefined}
+                  onSelect={jump}
+                />
+              )}
             </div>
           )}
         </header>
@@ -215,7 +251,15 @@ export function ProcessSequence({
                 const st = stateOf(i);
                 return (
                   <li key={s.id}>
-                    <button type="button" className="ps-index__btn" data-state={st} aria-current={st === "active" ? "step" : undefined} onClick={() => jump(i)}>
+                    <button
+                      type="button"
+                      className="ps-index__btn"
+                      data-state={st}
+                      data-shown={(explicit && i === activeIndex) || undefined}
+                      aria-current={st === "active" ? "step" : undefined}
+                      aria-pressed={explicit ? i === activeIndex : undefined}
+                      onClick={() => jump(i)}
+                    >
                       {/* Bare number in an orb (RULES §1); completion pours the accent in with a check. */}
                       <span className="ps-index__orb" aria-hidden="true">
                         <OrbFill on={st === "complete"} lit={<Check />}>
@@ -223,7 +267,7 @@ export function ProcessSequence({
                         </OrbFill>
                       </span>
                       <span className="ps-index__title">{s.title}</span>
-                      <span className="ev-sr">{copy.status[st]}</span>
+                      <span className="ev-sr">{statusOf(st)}</span>
                     </button>
                   </li>
                 );
@@ -258,6 +302,19 @@ export function ProcessSequence({
       )}
     </section>
   );
+}
+
+/* Statuses added after a client's config was written are read defensively:
+   process-sequence.config.tsx is client-owned and may predate the key. */
+const NEXT_STATUS: Record<string, string> = { fr: "Prochaine", en: "Next" };
+
+/** The step a still board opens on: the active one, else the next target, else the first pending, else the last. */
+function seedIndex(states: StepState[]) {
+  for (const target of ["active", "next", "idle"] as const) {
+    const i = states.indexOf(target);
+    if (i >= 0) return i;
+  }
+  return Math.max(0, states.length - 1);
 }
 
 /** One-shot reveal when the section meaningfully enters the viewport. */

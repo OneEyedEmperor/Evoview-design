@@ -16,6 +16,10 @@ library's `STRATEGY.md` + `docs/RULES.md` first.
   tokens, the liquid fill / press jelly / channel switch, tone values, accent
   roles. A token change is a library-wide change.
 - **Select**: nothing; foundation has no variations.
+- **Section bars** (`SectionBars`, RULES §3, optional): the last child of a
+  title, `count` sections, `current` 1-based lit; `separator` when the row
+  separates the title from its lead (foreground-lit, the scene's one
+  separator). Never invent another position marker for page sections.
 - **Invent** (README "Expression"): `--primary` / `--primary-foreground`,
   `--font-*`, tone per section.
 

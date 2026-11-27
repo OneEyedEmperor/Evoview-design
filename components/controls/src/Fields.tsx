@@ -112,7 +112,8 @@ export type SegmentOption = { value: string; label: ReactNode };
 
 export type SegmentedControlProps = {
   options: SegmentOption[];
-  value: string;
+  /** `null`: no option checked (a mixed state, e.g. two of four disclosures open); the first option keeps the tab stop. */
+  value: string | null;
   onChange: (value: string) => void;
   /** Accessible name of the radiogroup. */
   label: string;
@@ -123,7 +124,8 @@ export type SegmentedControlProps = {
 
 /** Segmented switch between states of one frame (Avant / Après): the picked option's pill fills with the accent, the previous one drains (RULES §1); arrow keys. */
 export function SegmentedControl({ options, value, onChange, label, block = false, className }: SegmentedControlProps) {
-  const active = Math.max(0, options.findIndex((o) => o.value === value));
+  const active = value === null ? -1 : Math.max(0, options.findIndex((o) => o.value === value));
+  const tabStop = Math.max(0, active);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => rovingKeyDown(e, (i) => onChange(options[i].value), "[role=radio]");
   usePressJelly();
   return (
@@ -139,7 +141,7 @@ export function SegmentedControl({ options, value, onChange, label, block = fals
           type="button"
           role="radio"
           aria-checked={i === active}
-          tabIndex={i === active ? 0 : -1}
+          tabIndex={i === tabStop ? 0 : -1}
           className="ev-t-label evc-seg__option"
           data-ev-jelly=""
           onClick={() => onChange(o.value)}

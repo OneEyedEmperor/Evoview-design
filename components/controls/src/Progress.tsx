@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn, followRouteLink, sequenceFillStyle, TextFill, type SequenceClock } from "../foundation";
-import { useControlsCopy } from "./copy";
+import { useControlsCopy, useStepStatus } from "./copy";
 
-export type ProgressCellState = "current" | "done" | "upcoming";
+/** `next`: the next target after the current step, a step more present than `upcoming` (opt-in through `isNext`). */
+export const PROGRESS_CELL_STATES = ["done", "current", "next", "upcoming"] as const;
+export type ProgressCellState = (typeof PROGRESS_CELL_STATES)[number];
 
 export type SegmentedProgressProps = {
   count: number;
@@ -14,6 +16,8 @@ export type SegmentedProgressProps = {
   labels?: string[];
   /** Complete segments; default: those before `current`. */
   isComplete?: (index: number) => boolean;
+  /** The next target(s): a cell that is neither current nor complete takes the `next` state (30 % foreground fill, a fine frame at "lg", spoken "next"). Default: none. */
+  isNext?: (index: number) => boolean;
   /** "sm" 3px cells (sheets, headers), "lg" 6px cells in an instrument shell. */
   size?: "sm" | "lg";
   /** Static 0–1 charge of the current segment (scroll, upload). Default 1 (full) when no `clock`. */
@@ -42,6 +46,7 @@ export function SegmentedProgress({
   label,
   labels,
   isComplete,
+  isNext,
   size = "sm",
   fill,
   clock,
@@ -52,6 +57,7 @@ export function SegmentedProgress({
   className,
 }: SegmentedProgressProps) {
   const copy = useControlsCopy();
+  const statusOf = useStepStatus();
   const nameOf = (i: number) => labels?.[i] ?? copy.step(i + 1, count);
   const done = (i: number) => (isComplete ? isComplete(i) : i < current);
   const captionOf = (i: number, state: ProgressCellState): ReactNode | null =>
@@ -65,8 +71,8 @@ export function SegmentedProgress({
     >
       {Array.from({ length: count }, (_, i) => {
         const isCurrent = i === current;
-        const state: ProgressCellState = isCurrent ? "current" : done(i) ? "done" : "upcoming";
-        const status = copy.stepStatus[state];
+        const state: ProgressCellState = isCurrent ? "current" : done(i) ? "done" : isNext?.(i) ? "next" : "upcoming";
+        const status = statusOf(state);
         const fillStyle: CSSProperties | undefined = isCurrent
           ? clock
             ? sequenceFillStyle(clock)
@@ -83,7 +89,7 @@ export function SegmentedProgress({
                 aria-hidden="true"
               >
                 {caption != null && (
-                  <TextFill truncate ink={state === "current" ? "var(--ev-fg)" : state === "done" ? "var(--controls-signal)" : undefined}>
+                  <TextFill truncate ink={state === "current" ? "var(--ev-fg)" : state === "done" ? "var(--controls-signal)" : state === "next" ? "var(--ev-fg-65)" : undefined}>
                     {caption}
                   </TextFill>
                 )}

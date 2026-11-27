@@ -1,6 +1,6 @@
 ---
 name: evoview-controls
-description: Evoview control language as React components — primary plate with arrow orb, text action, glass close / pager, option chips and rows (single / multi with max), tags, badges, step marks, underline fields, switch, segmented control, segmented progress — accent-driven from the host --primary. Use when a client page or an Evoview library package needs buttons, choices, form fields or progress in the Evoview style. Triggers on "evoview controls", "evoview button", "primary plate", "option chips", "underline field", "segmented progress".
+description: Evoview control language as React components — primary plate with arrow orb, text action, glass close / pager, option chips and rows (single / multi with max), tags, badges, step marks, underline fields, switch, segmented control, segmented progress (with a next-target cell), multi-open disclosure rows with expand all / collapse all / isolate — accent-driven from the host --primary. Use when a client page or an Evoview library package needs buttons, choices, form fields or progress in the Evoview style. Triggers on "evoview controls", "evoview button", "primary plate", "option chips", "underline field", "segmented progress", "disclosure rows", "collapsible rows", "expand all", "accordion".
 ---
 
 # Evoview controls
@@ -18,7 +18,8 @@ pause model.
   multi-signal selection, underline fields, segmented progress, glass for
   chrome only, liquid orbs, press jelly. Changes go into the library.
 - **Select** (README "Variations"): which piece does the job and its size;
-  no option arrays.
+  option sets `PROGRESS_CELL_STATES`, `DISCLOSURE_SURFACES`,
+  `DISCLOSURE_COLUMNS`.
 - **Invent** (README "Expression"): labels, accent, tone, content.
 
 ## Procedure
@@ -45,6 +46,9 @@ pause model.
 - Orbs (plate orb, check orb, chip mark, done step) change colour only
   through foundation `OrbFill`'s liquid rise; restyle them via the
   `--ev-orb-*` tokens, never with a `background` swap.
+- Collapsible content is `DisclosureRows` (multi-open; group controls in
+  the host via `useDisclosure`), never a hand-built accordion; single-open
+  FAQ chapters are chapter `ChapterFaq`.
 - No Evoview mark inside controls or next to a client CTA; the one linked
   mark belongs to the host component's header strip.
 - Never fork for a client: fixes go into the library (`VERSION`,

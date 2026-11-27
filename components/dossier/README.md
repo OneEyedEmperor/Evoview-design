@@ -139,7 +139,9 @@ restyle them to the client's UI kit. Changing them is a library change
   (`--dossier-list` / `--dossier-list-alt`, resolved per chapter tone from
   foundation's `--ev-surface-list*`), label · detail on one line from 768,
   under the heading's copy column from 1024; `surface="tiles"` gives one
-  rounded tile per item for peers. In a `ChapterSpecimen` the paper card is
+  rounded tile per item for peers; collapsible rows keep those surfaces, the
+  head is the button and its toggle orb fills with the accent as liquid
+  (never a chevron swap or a hairline). In a `ChapterSpecimen` the paper card is
   the panel: rows run edge to edge and band a step down, the example note
   closes it. Payoff results are peer tiles (one joined alternating panel on
   phones). No borders; same text ladder; radius by role (surface for panels
@@ -260,7 +262,8 @@ live (the mark stays, unlinked); restore the URL to relink.
   closes it), `ChapterHead`, `ChapterFigure`, `ChapterSplit`, `ChapterRows`
   (`surface` from `CHAPTER_ROWS_SURFACES`: `rows` for info sheets and
   programmes, default · `tiles` for peers; `numbered` only for a real
-  sequence; per row optional `media` and `marks`, below), `ChapterSpecimen`,
+  sequence; per row optional `media` and `marks`, below; `collapsible` rows
+  that open and close, 1.17.0, below), `ChapterSpecimen`,
   `ChapterPayoff`. `ChapterHead` `as` takes `"h1"` and an `id` for an entry
   whose content renders the view's h1 (`heading: "content"`, below);
   `ChapterFigure` `caption.kicker` is optional (omitted or empty: no kicker
@@ -275,6 +278,38 @@ live (the mark stays, unlinked); restore the URL to relink.
   `entry.sources`: the gate decodes them, the lazy images then come from the
   cache. `tiles` suit dishes / products (one card per row); in `rows` and a
   `ChapterSpecimen` the thumbnails form one column.
+- **Collapsible rows** (`ChapterRows collapsible`, 1.17.0): the rows open
+  and close, multi-open, for stages or sub-steps a reader opens one by one
+  (a ceremony, a programme). The row's `index` (or the position with
+  `numbered`) and `label` form the head (toggle orb by liquid fill),
+  `lead?` + `detail` the body. It renders controls' `DisclosureRows` in the
+  chapter's list tones (`--dossier-list` / `-alt`), placed under the heading's
+  copy column like other rows, or across the rail with `columns={2}`
+  (from 1024). Open set: `open` (controlled ids, from `row.id`, default the
+  position) / `defaultOpen`, `onOpenChange(open, { action, id })`; group
+  controls (show all / one, expand / collapse all) live in the host, above
+  the rows, usually with controls' `useDisclosure`. `media` and `marks` are
+  not shown on collapsible rows.
+
+  ```tsx
+  const ids = stages.map((s) => s.id);
+  const open = useDisclosure(ids, { defaultOpen: ids.slice(0, 1) }); // or { open: [...store], onOpenChange }
+  <DossierChapter tone="b">
+    <ChapterHead title="The ceremony" />
+    <div className="host-row">                                        {/* host layout */}
+      <SegmentedControl label="Show" value={open.isolated ?? (open.allOpen ? "all" : null)}
+        onChange={(v) => (v === "all" ? open.expandAll() : open.isolate(v))}
+        options={[{ value: "all", label: "All" }, ...stages.map((s) => ({ value: s.id, label: s.code }))]} />
+      <GhostAction onClick={open.allOpen ? open.collapseAll : open.expandAll}>
+        {open.allOpen ? "Collapse all" : "Expand all"}
+      </GhostAction>
+    </div>
+    <ChapterRows collapsible surface="tiles" columns={2} label="The ceremony"
+      open={open.open} onOpenChange={open.setOpen}
+      rows={stages.map((s) => ({ id: s.id, index: s.code, label: s.title, lead: s.objective,
+        detail: <ul>{s.details.map((d) => <li key={d}>{d}</li>)}</ul> }))} />
+  </DossierChapter>
+  ```
 
 ## Expression (adapt)
 

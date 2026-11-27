@@ -1,5 +1,22 @@
 # foundation changelog
 
+## 1.17.0
+
+Additive. No config change. Requires nothing new.
+
+- New `SectionBars` (`count`, `current` 1-based, `separator?`, `label?`,
+  `dot?`, `className?`, `style?`), exported from the index: the section
+  bars of RULES §3 as a primitive (extracted from the library index,
+  which now renders it). One bar per section under a title, only the
+  current lit (accent signal, or the foreground with `separator`), spanning
+  the title's text width, drawn in once on screen under the pause model;
+  server HTML at rest, drawn without script; decorative unless `label`.
+- CSS: `.ev-bars`, `.ev-bars__bar`, `.ev-bars__dot`, tokens `--ev-bars-h`,
+  `--ev-bars-gap`, `--ev-bars-air`, `--ev-bars-rest`, `--ev-bars-lit`; a
+  zero-specificity rule makes the element holding a `.ev-bars` row a grid
+  sized by its text (`:where(:has(> .ev-bars))`). Nothing else changes:
+  pages that render no `SectionBars` are untouched.
+
 ## 1.16.0
 
 Additive. No config change. Requires nothing new.

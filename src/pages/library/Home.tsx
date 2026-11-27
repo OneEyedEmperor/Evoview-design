@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import AccentPalette, { inkFor } from "../../library/AccentPalette";
 import { useAccentChoice } from "../../library/accentChoice";
@@ -10,6 +10,8 @@ import { useLibraryLocale, type Localized } from "../../library/locale";
 import { CATEGORY_DOT } from "../../library/library.navbar.config";
 import { CATEGORY_LABEL, entriesOf, getEntry, type Category, type RegistryEntry } from "../../library/registry";
 import { OrbFill, type OrbFillController } from "../../../components/foundation/src/OrbFill";
+import "../../../components/foundation/src/foundation.css";
+import { SectionBars } from "../../../components/foundation/src/SectionBars";
 import SeamFlow from "../../library/SeamFlow";
 import { SWATCHES } from "../../library/ShowcasePage";
 import StatusTag from "../../library/StatusTag";
@@ -79,34 +81,9 @@ const CHAPTERS: { category: Exclude<Category, "navbar">; tone: "light" | "dark";
 const SECTIONS = 2 + CHAPTERS.length;
 
 /* The page's sections as a row of bars beside a title, only this
-   section's bar lit; the lit bar draws in once on screen. */
-function SectionBars({ index, separator, dot }: { index: number; separator?: boolean; dot?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(node);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <span ref={ref} className="lib-bars" data-role={separator ? "separator" : undefined} data-seen={seen || undefined} aria-hidden="true">
-      {Array.from({ length: SECTIONS }, (_, i) => (
-        <span key={i} className="lib-bars__bar" data-on={i + 1 === index || undefined}>
-          {dot && i + 1 === index && <span className="lib-bars__dot" style={{ "--lib-bar-dot": dot } as CSSProperties} />}
-        </span>
-      ))}
-    </span>
-  );
+   section's bar lit (foundation SectionBars, RULES §3). */
+function Bars({ index, dot }: { index: number; dot?: string }) {
+  return <SectionBars count={SECTIONS} current={index} separator dot={dot} />;
 }
 
 export default function Home() {
@@ -121,7 +98,7 @@ export default function Home() {
 
   return (
     <div className="lib-home" style={style}>
-      <LibraryHero accent={picked ? accent : undefined} home bars={<SectionBars index={1} separator />}>
+      <LibraryHero accent={picked ? accent : undefined} home bars={<Bars index={1} />}>
         <AccentPalette
           swatches={swatches}
           value={accentId}
@@ -156,7 +133,7 @@ export default function Home() {
               <header className="lib-chapter__head">
                 <h2 id={`${chapter.category}-title`} className="lib-title">
                   {t(CATEGORY_LABEL[chapter.category])}
-                  <SectionBars index={c + 2} separator dot={CATEGORY_DOT[chapter.category]} />
+                  <Bars index={c + 2} dot={CATEGORY_DOT[chapter.category]} />
                 </h2>
                 <p className="lib-lead">{t(chapter.lead)}</p>
               </header>
@@ -177,7 +154,7 @@ export default function Home() {
           <header className="lib-chapter__head">
             <h2 id="navbar-title" className="lib-title">
               {t(CATEGORY_LABEL.navbar)}
-              <SectionBars index={SECTIONS} separator />
+              <Bars index={SECTIONS} />
             </h2>
             <p className="lib-lead">{t(NAVBAR_LEAD)}</p>
           </header>

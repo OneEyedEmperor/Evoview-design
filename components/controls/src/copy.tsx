@@ -12,3 +12,14 @@ export function ControlsProvider({ config, children }: { config: ControlsConfig;
 export function useControlsCopy(): ControlsCopy {
   return (useContext(ControlsContext) ?? fallback).copy;
 }
+
+/* Statuses added after a client's controls.config.tsx was written are read
+   defensively: that file is client-owned and may predate the key. */
+const NEXT_STATUS: Record<string, string> = { fr: "prochaine", en: "next" };
+
+/** Spoken status of a progress cell, in the provider's locale. */
+export function useStepStatus(): (state: "done" | "current" | "next" | "upcoming") => string {
+  const config = useContext(ControlsContext) ?? fallback;
+  const statuses = config.copy.stepStatus as ControlsCopy["stepStatus"] & { next?: string };
+  return (state) => (state === "next" ? (statuses.next ?? NEXT_STATUS[String(config.locale)] ?? NEXT_STATUS.en) : statuses[state]);
+}

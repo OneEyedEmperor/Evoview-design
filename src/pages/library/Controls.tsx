@@ -3,6 +3,7 @@ import { Mic, Sparkles, UtensilsCrossed } from "lucide-react";
 import {
   ChipGroup,
   ControlsProvider,
+  DisclosureRows,
   FieldGrid,
   GhostAction,
   GlassClose,
@@ -15,6 +16,7 @@ import {
   Tag,
   UnderlineField,
   buildControlsConfig,
+  useDisclosure,
 } from "../../../components/controls/src";
 import { ArrowLeft, ArrowUpRight, Index, Readout, useInViewPause, useMediaReady, useSequenceClock } from "../../../components/foundation/src";
 import "../../../components/controls/showcase.css";
@@ -78,7 +80,59 @@ const T = {
         en: "The same language on a light site: the plate inverts, the accent deepens to stay legible, even in yellow.",
       },
     },
+    {
+      name: { fr: "Détails dépliables", en: "Disclosures" },
+      when: {
+        fr: "Plusieurs détails que chacun lit au choix : une tuile s'ouvre seule, tout se déplie ou se replie d'un geste, ou une seule reste ouverte.",
+        en: "Several details each reader picks from: one tile opens on its own, everything unfolds or folds in one move, or a single one stays open.",
+      },
+    },
   ],
+  menu: {
+    label: { fr: "Le menu dégustation", en: "The tasting menu" },
+    focus: { fr: "Afficher", en: "Show" },
+    all: { fr: "Tout", en: "All" },
+    expand: { fr: "Tout déplier", en: "Expand all" },
+    collapse: { fr: "Tout replier", en: "Collapse all" },
+    courses: [
+      {
+        time: "19:30",
+        title: { fr: "Mise en bouche du marché", en: "Market amuse-bouche" },
+        lead: { fr: "Trois bouchées autour du légume du jour, servies au comptoir.", en: "Three bites around the vegetable of the day, served at the counter." },
+        details: {
+          fr: ["Radis glacé, beurre noisette", "Tartelette de betterave fumée", "Bouillon clair à la verveine"],
+          en: ["Glazed radish, brown butter", "Smoked beetroot tartlet", "Clear verbena broth"],
+        },
+      },
+      {
+        time: "20:00",
+        title: { fr: "Saint-Jacques et céleri", en: "Scallop and celeriac" },
+        lead: { fr: "La pêche de la semaine, saisie au dernier moment.", en: "This week's catch, seared at the last moment." },
+        details: {
+          fr: ["Céleri rôti au foin", "Émulsion de coquillages", "Accord : chenin sec de Loire"],
+          en: ["Hay-roasted celeriac", "Shellfish emulsion", "Pairing: dry Loire chenin"],
+        },
+      },
+      {
+        time: "20:45",
+        title: { fr: "Pigeon, jus corsé", en: "Pigeon, rich jus" },
+        lead: { fr: "Rôti sur l'os, découpé en salle.", en: "Roasted on the bone, carved at the table." },
+        details: {
+          fr: ["Cuisse confite en croquette", "Chou pointu brûlé", "Accord : pinot noir d'Alsace"],
+          en: ["Confit leg croquette", "Charred hispi cabbage", "Pairing: Alsace pinot noir"],
+        },
+      },
+      {
+        time: "21:30",
+        title: { fr: "Poire, sarrasin, miel", en: "Pear, buckwheat, honey" },
+        lead: { fr: "Un dessert peu sucré, puis les mignardises au salon.", en: "A lightly sweet dessert, then petits fours in the lounge." },
+        details: {
+          fr: ["Poire pochée au cidre", "Crème de sarrasin torréfié", "Glace au miel de bruyère"],
+          en: ["Cider-poached pear", "Toasted buckwheat cream", "Heather honey ice cream"],
+        },
+      },
+    ],
+  },
   tables: [
     { image: "table-tasting.webp", title: { fr: "Menu dégustation", en: "Tasting menu" } },
     { image: "table-market.webp", title: { fr: "Marché du jour", en: "Today's market" } },
@@ -184,6 +238,7 @@ function Sheet() {
       <Role n={0} locale={locale} width="wide"><Commands locale={locale} /></Role>
       <Role n={1} locale={locale} width="wide"><Choices locale={locale} /></Role>
       <Role n={2} locale={locale} width="narrow"><Fields locale={locale} /></Role>
+      <Role n={5} locale={locale} width="wide"><Disclosures locale={locale} /></Role>
       <Role n={3} locale={locale} width="wide"><Timed locale={locale} /></Role>
       <Role n={4} locale={locale} width="narrow" paper><PaperFlow locale={locale} /></Role>
     </ControlsProvider>
@@ -355,6 +410,62 @@ function Fields({ locale }: { locale: Locale }) {
   );
 }
 
+/* ── Disclosures: a multi-open menu with group controls in the host ───── */
+
+function Disclosures({ locale }: { locale: Locale }) {
+  const m = T.menu;
+  const ids = m.courses.map((c) => c.time);
+  const menu = useDisclosure(ids, { defaultOpen: [ids[1]] });
+  const focus = menu.isolated ?? (menu.allOpen ? "all" : null);
+  return (
+    <div className="ctl-disclosures">
+      <div className="ctl-disclosures__bar">
+        <SegmentedControl
+          label={tr(m.focus, locale)}
+          value={focus}
+          onChange={(v) => (v === "all" ? menu.expandAll() : menu.isolate(v))}
+          options={[{ value: "all", label: tr(m.all, locale) }, ...m.courses.map((c) => ({ value: c.time, label: c.time }))]}
+        />
+        <GhostAction icon={menu.allOpen ? <Minus /> : <Plus />} onClick={menu.allOpen ? menu.collapseAll : menu.expandAll}>
+          {tr(menu.allOpen ? m.collapse : m.expand, locale)}
+        </GhostAction>
+      </div>
+      <DisclosureRows
+        label={tr(m.label, locale)}
+        surface="tiles"
+        columns={2}
+        open={menu.open}
+        onOpenChange={menu.setOpen}
+        items={m.courses.map((c) => ({
+          id: c.time,
+          index: c.time,
+          label: tr(c.title, locale),
+          lead: tr(c.lead, locale),
+          detail: (
+            <ul>
+              {tr(c.details, locale).map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          ),
+        }))}
+      />
+    </div>
+  );
+}
+
+const glyph = { viewBox: "0 0 12 12", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", "aria-hidden": true } as const;
+const Plus = () => (
+  <svg {...glyph}>
+    <path d="M6 1.5v9M1.5 6h9" />
+  </svg>
+);
+const Minus = () => (
+  <svg {...glyph}>
+    <path d="M1.5 6h9" />
+  </svg>
+);
+
 /* ── 04 Progress: a timed sequence under the pause model ─────────────── */
 
 const DWELL = 4000;
@@ -431,7 +542,16 @@ function PaperFlow({ locale }: { locale: Locale }) {
 
   return (
     <div className="ctl-flow">
-      <SegmentedProgress label={tr(fl.label, locale)} count={STEPS} current={step} labels={steps} captions onSelect={setStep} canSelect={(i) => !done && i >= 2 && i < step} />
+      <SegmentedProgress
+        label={tr(fl.label, locale)}
+        count={STEPS}
+        current={step}
+        labels={steps}
+        captions
+        isNext={(i) => i === step + 1}
+        onSelect={setStep}
+        canSelect={(i) => !done && i >= 2 && i < step}
+      />
       <div className="ctl-flow__step" key={step}>
         {step === 2 && (
           <>

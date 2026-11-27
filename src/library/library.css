@@ -297,6 +297,22 @@ a.lib-hero__lockup:focus-visible { outline: 2px solid var(--lib-signal); outline
 @media (prefers-reduced-motion: reduce) {
   .lib-bars[data-seen] .lib-bars__dot { animation: none; opacity: 1; }
 }
+/* The index's titles use foundation's SectionBars (.ev-bars): the same
+   geometry, in the library's own ink tokens. */
+.lib-chapter__head .lib-title:has(> .ev-bars) { display: grid; justify-self: center; }
+.lib-home .ev-bars { --ev-bars-rest: var(--lib-line-strong); --ev-bars-lit: var(--lib-signal); }
+.lib-home .ev-bars[data-role="separator"] { --ev-bars-lit: var(--lib-fg); }
+.lib-home .ev-bars__bar[data-on]::after { transition-timing-function: var(--lib-ease-cine); }
+@media (prefers-reduced-motion: reduce) {
+  .lib-home .ev-bars[data-seen] .ev-bars__dot { animation: none; opacity: 1; }
+}
+.lib-hero__lockup:has(> .ev-bars) { width: auto; max-width: none; }
+.lib-hero__lockup > .ev-bars {
+  --ev-bars-h: max(3px, calc(0.6 * var(--lib-hero-u)));
+  --ev-bars-gap: calc(0.4 * var(--lib-hero-u));
+  --ev-bars-air: calc(3.4 * var(--lib-hero-u));
+  width: 100%;
+}
 /* The display word's line box is tight (LH .8): less air, finer bars. */
 .lib-hero__lockup > .lib-bars {
   --lib-bar-h: max(3px, calc(0.6 * var(--lib-hero-u)));

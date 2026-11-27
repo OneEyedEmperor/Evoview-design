@@ -91,7 +91,10 @@ tokens and the pause model.
    `surface="tiles"` (peers); number rows only when they are a sequence.
    Dishes / products with a picture: rows with `media` (+ `marks` for
    dietary icons), best as `tiles`; when they open the entry, list the
-   first screenful's media in `entry.sources`.
+   first screenful's media in `entry.sources`. Stages or sub-steps the
+   reader opens one by one: `ChapterRows collapsible` (multi-open, toggle
+   orb, `columns={2}` for tiles side by side), group controls in the host
+   with controls' `useDisclosure` (README "Collapsible rows").
    Demonstrations carry their "example" note (`ChapterSpecimen note`).
 5. Mount `<Dossier config view onNavigate hrefFor>` near the page root (no
    transformed ancestor), open or not: the host keeps `view` in state

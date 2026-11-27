@@ -1,5 +1,27 @@
 # dossier changelog
 
+## 1.17.0
+
+Additive, opt-in. **Requires `controls` ≥ 1.7.0** (`DisclosureRows`);
+foundation ≥ 1.16.0 unchanged. Dossiers that don't pass `collapsible`
+render identically (server HTML and markup unchanged).
+
+- **`ChapterRows collapsible`**: rows that open and close (multi-open)
+  inside a detail chapter, rendered by controls' `DisclosureRows` in the
+  chapter's list tones and placement. New `ChapterRowsProps`:
+  `collapsible?`, `open?`, `defaultOpen?`, `onOpenChange?(open, change)`,
+  `columns?: 1 | 2`, `label?`. New `ChapterRow` fields: `id?` (key in the
+  open set), `lead?` (first line of the body). Heads are `h4` (under the
+  chapter's `h3`). Group controls stay in the host (controls'
+  `useDisclosure`).
+- CSS: `.evd-disclosure` (maps `--evc-disclosure-row(-alt)` to
+  `--dossier-list(-alt)`, copy-column placement unless two columns).
+- Config changes (client-owned `dossier.config.tsx`, not overwritten by
+  sync): the demo's workshop entry gains a programme chapter (collapsible
+  tiles, two columns, show all / one and expand / collapse all) through an
+  optional `programme` field on the demo data; nothing to change in an
+  existing client config.
+
 ## 1.16.4
 
 Fix. No config, API or markup change (CSS only). Requires nothing new (foundation ≥ 1.16.0, controls ≥ 1.5.0). Server

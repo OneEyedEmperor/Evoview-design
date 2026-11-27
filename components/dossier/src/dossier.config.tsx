@@ -6,7 +6,7 @@
    paths point at the library's public placeholders. */
 
 import { EVOVIEW_URL } from "../foundation";
-import { PrimaryPlate } from "../controls";
+import { GhostAction, PrimaryPlate, SegmentedControl, useDisclosure } from "../controls";
 import { ChapterFigure, ChapterHead, ChapterPayoff, ChapterRows, ChapterSpecimen, ChapterSplit, DossierChapter } from "./Chapters";
 import type { DossierComposition, DossierConfig, DossierCopy, DossierFeed, DossierFeedCards, DossierItem, DossierItemCopy, Locale } from "./types";
 
@@ -102,6 +102,8 @@ type EntryData = {
   story: { title: L; lead: L; body: L };
   specimen: { heading: L; body: L; note: L; rows: Rows };
   facts: Rows;
+  /** Optional chapter of stages that open and close (collapsible rows with group controls). */
+  programme?: { heading: L; body: L; stages: { time: string; title: L; lead: L; details: Record<Locale, string[]> }[] };
 };
 
 type ItemData = {
@@ -116,6 +118,10 @@ const T = {
   practical: { fr: "En pratique.", en: "In practice." },
   practicalNote: { fr: "Les informations utiles avant de venir.", en: "What to know before you come." },
   consequence: { fr: "Quitte le dossier", en: "Leaves the dossier" },
+  stagesShow: { fr: "Afficher", en: "Show" },
+  stagesAll: { fr: "Tout", en: "All" },
+  stagesExpand: { fr: "Tout déplier", en: "Expand all" },
+  stagesCollapse: { fr: "Tout replier", en: "Collapse all" },
   attribution: { fr: "Site conçu par Evoview — evoview.be (nouvel onglet)", en: "Site designed by Evoview — evoview.be (new tab)" },
 };
 
@@ -480,10 +486,99 @@ const DATA: ItemData[] = [
           fr: [["Quand", "Un samedi par mois"], ["Pour qui", "De 6 à 10 participants"], ["Prix", "95 € par personne, déjeuner compris"]],
           en: [["When", "One Saturday a month"], ["For", "6 to 10 participants"], ["Price", "€95 per guest, lunch included"]],
         },
+        programme: {
+          heading: { fr: "Étape par étape.", en: "Stage by stage." },
+          body: { fr: "Chaque geste se fait à la main, à votre rythme, le chef à côté de vous.", en: "Every move is done by hand, at your pace, with the chef beside you." },
+          stages: [
+            {
+              time: "10:00",
+              title: { fr: "Pétrir la pâte", en: "Knead the dough" },
+              lead: { fr: "Farine de blé ancien et œufs fermiers, rien d'autre.", en: "Heritage wheat flour and farm eggs, nothing else." },
+              details: {
+                fr: ["Former le puits, incorporer les œufs", "Pétrir dix minutes jusqu'à une pâte lisse", "Laisser reposer sous un linge"],
+                en: ["Make a well, work the eggs in", "Knead ten minutes until smooth", "Rest under a cloth"],
+              },
+            },
+            {
+              time: "10:40",
+              title: { fr: "Étaler à la main", en: "Roll by hand" },
+              lead: { fr: "Au rouleau, jusqu'à voir le grain du bois à travers.", en: "With a pin, until the wood grain shows through." },
+              details: {
+                fr: ["Fariner le plan de travail", "Étaler du centre vers les bords", "Plier et laisser sécher un instant"],
+                en: ["Flour the board", "Roll from the centre outwards", "Fold and let it dry a moment"],
+              },
+            },
+            {
+              time: "11:15",
+              title: { fr: "Façonner", en: "Shape" },
+              lead: { fr: "Tagliatelles au couteau, raviolis à la ricotta.", en: "Knife-cut tagliatelle, ricotta ravioli." },
+              details: {
+                fr: ["Couper des rubans réguliers", "Garnir et souder les raviolis", "Réserver sur un plateau fariné"],
+                en: ["Cut even ribbons", "Fill and seal the ravioli", "Set on a floured tray"],
+              },
+            },
+            {
+              time: "12:30",
+              title: { fr: "Passer à table", en: "Sit down to eat" },
+              lead: { fr: "Vos pâtes cuites par le chef, servies avec un verre.", en: "Your pasta cooked by the chef, served with a glass." },
+              details: {
+                fr: ["Beurre de sauge ou tomates rôties", "Un verre de vin ou sans alcool", "La recette à emporter"],
+                en: ["Sage butter or roasted tomatoes", "A glass of wine or alcohol-free", "The recipe to take home"],
+              },
+            },
+          ],
+        },
       },
     ],
   },
 ];
+
+/* Stages that open and close: the open set lives here, so the group controls
+   (show all / one, expand / collapse all) sit beside the rows. */
+function ProgrammeChapter({ programme, locale }: { programme: NonNullable<EntryData["programme"]>; locale: Locale }) {
+  const ids = programme.stages.map((s) => s.time);
+  const stages = useDisclosure(ids, { defaultOpen: ids.slice(0, 1) });
+  return (
+    <DossierChapter tone="a">
+      <ChapterHead
+        title={programme.heading[locale]}
+        body={programme.body[locale]}
+      />
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px 24px" }}>
+        <SegmentedControl
+          label={T.stagesShow[locale]}
+          value={stages.isolated ?? (stages.allOpen ? "all" : null)}
+          onChange={(v) => (v === "all" ? stages.expandAll() : stages.isolate(v))}
+          options={[{ value: "all", label: T.stagesAll[locale] }, ...ids.map((id) => ({ value: id, label: id }))]}
+        />
+        <GhostAction onClick={stages.allOpen ? stages.collapseAll : stages.expandAll}>
+          {(stages.allOpen ? T.stagesCollapse : T.stagesExpand)[locale]}
+        </GhostAction>
+      </div>
+      <ChapterRows
+        collapsible
+        surface="tiles"
+        columns={2}
+        label={programme.heading[locale]}
+        open={stages.open}
+        onOpenChange={stages.setOpen}
+        rows={programme.stages.map((s) => ({
+          id: s.time,
+          index: s.time,
+          label: s.title[locale],
+          lead: s.lead[locale],
+          detail: (
+            <ul>
+              {s.details[locale].map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          ),
+        }))}
+      />
+    </DossierChapter>
+  );
+}
 
 function buildItem(data: ItemData, locale: Locale): DossierItem {
   return {
@@ -514,11 +609,12 @@ function buildItem(data: ItemData, locale: Locale): DossierItem {
               </ChapterSpecimen>
             </ChapterSplit>
           </DossierChapter>
-          <DossierChapter tone="a">
+          {e.programme && <ProgrammeChapter programme={e.programme} locale={locale} />}
+          <DossierChapter tone={e.programme ? "b" : "a"}>
             <ChapterHead title={T.practical[locale]} body={T.practicalNote[locale]} />
             <ChapterRows rows={e.facts[locale].map(([label, detail]) => ({ label, detail }))} />
           </DossierChapter>
-          <DossierChapter tone="b" variant="payoff">
+          <DossierChapter tone={e.programme ? "a" : "b"} variant="payoff">
             <ChapterPayoff
               lines={data.payoff.lines[locale]}
               accentLine={1}

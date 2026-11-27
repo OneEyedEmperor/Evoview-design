@@ -16,7 +16,8 @@ export type ControlsCopy = {
   maxReached: (max: number) => string;
   /** Segmented progress, e.g. "Étape 2 sur 5". */
   step: (current: number, total: number) => string;
-  stepStatus: { done: string; current: string; upcoming: string };
+  /** `next` is optional (configs written before controls 1.7.0 omit it; the package falls back to "prochaine" / "next"). */
+  stepStatus: { done: string; current: string; upcoming: string; next?: string };
 };
 
 export type ControlsConfig = { locale: Locale; copy: ControlsCopy };
@@ -32,7 +33,7 @@ const COPY: Record<Locale, ControlsCopy> = {
     selectedCount: (count, max) => `${count} sur ${max}`,
     maxReached: (max) => `Maximum atteint : ${max}`,
     step: (current, total) => `Étape ${current} sur ${total}`,
-    stepStatus: { done: "terminée", current: "en cours", upcoming: "à venir" },
+    stepStatus: { done: "terminée", current: "en cours", upcoming: "à venir", next: "prochaine" },
   },
   en: {
     close: "Close",
@@ -44,7 +45,7 @@ const COPY: Record<Locale, ControlsCopy> = {
     selectedCount: (count, max) => `${count} of ${max}`,
     maxReached: (max) => `Maximum reached: ${max}`,
     step: (current, total) => `Step ${current} of ${total}`,
-    stepStatus: { done: "done", current: "current", upcoming: "upcoming" },
+    stepStatus: { done: "done", current: "current", upcoming: "upcoming", next: "next" },
   },
 };
 

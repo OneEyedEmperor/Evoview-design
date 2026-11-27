@@ -40,6 +40,7 @@ export {
 export { RouteLink, type RouteLinkProps } from "./RouteLink";
 export { HeldCopy, useHeld, useHeldSrc } from "./HeldCopy";
 export { Readout, Index, StepGauge, SectionMarker, EvoviewMark, EvoviewLogo } from "./primitives";
+export { SectionBars, type SectionBarsProps } from "./SectionBars";
 export { OrbFill, type OrbFillProps, type OrbFillController } from "./OrbFill";
 export { TextFill, type TextFillProps } from "./TextFill";
 export { SurfaceFill, type SurfaceFillProps } from "./SurfaceFill";

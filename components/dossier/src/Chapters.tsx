@@ -1,4 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { DisclosureRows, type DisclosureChange, type DisclosureColumns } from "../controls";
 import { cn, pad, useHeldSrc, useHydrated } from "../foundation";
 import type { DossierMedia, DossierTileMedia } from "./types";
 import { isVideo } from "./hooks";
@@ -121,6 +122,10 @@ export type ChapterRow = {
   label: ReactNode;
   detail: ReactNode;
   index?: string;
+  /** Key of the row in a collapsible list's open set. Default: its position ("0", "1"…). */
+  id?: string;
+  /** Collapsible rows: first line of the body (the gist), before `detail`. */
+  lead?: ReactNode;
   /** Thumbnail beside the text (a dish, a product): an image (a video shows its poster). Decorative unless `alt` is set;
       lazy, outside the media gate (list the first rows' media in `entry.sources` when the rows open the entry). */
   media?: DossierMedia;
@@ -134,6 +139,24 @@ export type ChapterRowsProps = {
   numbered?: boolean;
   /** Tonal surfaces (RULES §3): "rows" one panel, rows alternating a step (info sheets, programmes); "tiles" one surface per item (peers). */
   surface?: ChapterRowsSurface;
+  /**
+   * Rows open and close (controls `DisclosureRows`): the label is the head
+   * (index in the signal, toggle orb), `lead` + `detail` the body. Multi-open;
+   * `open` / `defaultOpen` / `onOpenChange` drive the open set, so group
+   * controls (expand all, collapse all, isolate one) live in the host,
+   * typically with controls `useDisclosure`. Row media and marks are not shown.
+   */
+  collapsible?: boolean;
+  /** Collapsible: controlled open set (row ids). */
+  open?: string[];
+  /** Collapsible: uncontrolled initial open set. */
+  defaultOpen?: string[];
+  /** Collapsible: every change, the next open set and what produced it. */
+  onOpenChange?: (open: string[], change: DisclosureChange) => void;
+  /** Collapsible: columns from 1024 (one below). Default 1. */
+  columns?: DisclosureColumns;
+  /** Collapsible: accessible name of the group. */
+  label?: string;
   className?: string;
 };
 
@@ -162,8 +185,22 @@ function RowMedia({ media }: { media: DossierMedia }) {
 }
 
 /** A text list on tonal surfaces: label · detail, no rules. Rows may carry a thumbnail (`media`) and marks. */
-export function ChapterRows({ rows, numbered = false, surface = "rows", className }: ChapterRowsProps) {
+export function ChapterRows({ rows, numbered = false, surface = "rows", collapsible = false, open, defaultOpen, onOpenChange, columns, label, className }: ChapterRowsProps) {
   const tileMedia = useContext(ChapterMediaContext);
+  if (collapsible)
+    return (
+      <DisclosureRows
+        className={cn("evd-disclosure", className)}
+        items={rows.map((row, i) => ({ id: row.id, index: row.index ?? (numbered ? pad(i + 1) : undefined), label: row.label, lead: row.lead, detail: row.detail }))}
+        surface={surface}
+        columns={columns}
+        level={4}
+        label={label}
+        open={open}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
+      />
+    );
   const withMedia = rows.some((row) => row.media);
   return (
     <ol className={cn("evd-rows", numbered && "evd-rows--numbered", className)} data-surface={surface} data-media={withMedia ? tileMedia : undefined}>

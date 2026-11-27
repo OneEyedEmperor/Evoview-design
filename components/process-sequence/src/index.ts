@@ -20,4 +20,4 @@ export type {
   StepMedia,
   StepState,
 } from "./types";
-export { COMPLETION_MARKS } from "./types";
+export { COMPLETION_MARKS, STEP_STATES } from "./types";

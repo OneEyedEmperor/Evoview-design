@@ -522,6 +522,168 @@ textarea.evc-field__input { min-height: 78px; resize: vertical; line-height: 1.5
 }
 .evc-seg__option:focus-visible { outline: 2px solid var(--controls-signal); outline-offset: -1px; }
 
+/* ── Disclosure rows ────────────────────────────────────────────────── */
+
+/* Multi-open disclosures on tonal surfaces (RULES §3): no rules, no
+   borders; items alternate a step (checkerboard on two columns). The open
+   state is carried by the orb (liquid fill), the body and a ≤ 10 % accent
+   wash fading left to right. Heights pour in on the control duration. */
+.evc-disclosure {
+  --evc-disclosure-row: var(--ev-surface-list);
+  --evc-disclosure-row-alt: var(--ev-surface-list-alt);
+  --evc-disclosure-wash: linear-gradient(90deg, color-mix(in oklab, var(--controls-accent) 10%, transparent), transparent 72%);
+  --evc-disclosure-orb: max(calc(2 * var(--ev-rem)), 32px);
+  display: grid;
+  min-width: 0;
+  font-size: max(var(--ev-rem), 13px);
+}
+.evc-disclosure[data-surface="rows"] { overflow: hidden; border-radius: var(--ev-radius-surface); }
+.evc-disclosure[data-surface="tiles"] { gap: var(--ev-gap-internal); }
+.evc-disclosure__item {
+  --evc-row: var(--evc-disclosure-row);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  background: var(--evc-row);
+  transition: background-color var(--ev-dur-control) var(--ev-ease);
+}
+.evc-disclosure__item:nth-child(even) { --evc-row: var(--evc-disclosure-row-alt); }
+.evc-disclosure[data-surface="tiles"] > .evc-disclosure__item { overflow: hidden; border-radius: var(--ev-radius-surface); }
+@media (min-width: 1024px) {
+  .evc-disclosure[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .evc-disclosure[data-columns="2"] > .evc-disclosure__item:nth-child(even) { --evc-row: var(--evc-disclosure-row); }
+  .evc-disclosure[data-columns="2"] > .evc-disclosure__item:nth-child(4n + 2),
+  .evc-disclosure[data-columns="2"] > .evc-disclosure__item:nth-child(4n + 3) { --evc-row: var(--evc-disclosure-row-alt); }
+}
+@media (hover: hover) {
+  .evc-disclosure__item:not([data-open]):has(> .evc-disclosure__head > .evc-disclosure__trigger:hover) { background: color-mix(in oklab, var(--ev-fg) 5%, var(--evc-row)); }
+}
+.evc-disclosure__item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--evc-disclosure-wash);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ev-dur-control) var(--ev-ease);
+}
+.evc-disclosure__item[data-open]::before { opacity: 1; }
+
+.evc-disclosure__head { margin: 0; font: inherit; letter-spacing: normal; text-transform: none; }
+.evc-disclosure__trigger {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: flex-start;
+  gap: 0.875em;
+  padding: 1em 1em 1em 1.25em;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ev-fg);
+  text-align: left;
+  cursor: pointer;
+}
+.evc-disclosure__trigger:focus-visible { outline: 2px solid var(--controls-signal); outline-offset: -2px; }
+/* Index and label centre on the orb's first line. */
+.evc-disclosure__index {
+  flex: 0 0 auto;
+  padding-top: calc((var(--evc-disclosure-orb) - 1.25em) / 2);
+  color: var(--controls-signal);
+  white-space: nowrap;
+}
+.evc-disclosure__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: calc((var(--evc-disclosure-orb) - 1.1em) / 2);
+  font-family: var(--ev-font-display);
+  font-size: max(calc(1.0625 * var(--ev-rem)), 15px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* Toggle orb: + at rest; open, the accent rises as liquid with − on it
+   (OrbFill, RULES §1), pulled a quarter toward the signal with a signal
+   ring so a near-white or yellow accent still reads on paper. The press
+   jelly deforms the orb only, never the row. */
+.evc-disclosure__orb {
+  position: relative;
+  display: block;
+  width: var(--evc-disclosure-orb);
+  height: var(--evc-disclosure-orb);
+  flex: 0 0 auto;
+  border-radius: 999px;
+  --ev-orb-rest: color-mix(in oklab, var(--ev-fg) 7%, transparent);
+  --ev-orb-rest-ink: var(--ev-fg-65);
+  --ev-orb-lit: color-mix(in oklab, var(--controls-accent) calc((var(--ev-signal-mix, 88%) + 300%) / 4), var(--ev-signal-toward, #fff));
+  --ev-orb-lit-ink: var(--controls-accent-ink);
+}
+.evc-disclosure__orb::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px transparent;
+  pointer-events: none;
+  transition: box-shadow var(--ev-dur-control) ease;
+}
+.evc-disclosure__item[data-open] .evc-disclosure__orb::after { box-shadow: inset 0 0 0 1px var(--controls-signal); }
+.evc-disclosure__orb svg { width: 12px; height: 12px; }
+
+/* Bodies stay rendered; closed panels collapse to 0 and leave the tab order
+   and the accessibility tree. Hydrated, they are hidden="until-found" (its
+   content-visibility does it, held to the end of the collapse); before
+   that, visibility does it. */
+.evc-disclosure__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--ev-dur-control) var(--ev-ease),
+    visibility 0s linear var(--ev-dur-control),
+    content-visibility var(--ev-dur-control) allow-discrete;
+}
+.evc-disclosure__panel[hidden] { visibility: visible; }
+.evc-disclosure__item[data-open] > .evc-disclosure__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--ev-dur-control) var(--ev-ease), visibility 0s;
+}
+.evc-disclosure__clip { min-height: 0; overflow: hidden; }
+.evc-disclosure__body {
+  display: grid;
+  justify-items: start;
+  gap: 0.6em;
+  padding: 0 1.25em 1.25em;
+  color: var(--ev-fg-65);
+  font-family: var(--ev-font-body);
+  font-size: max(calc(0.875 * var(--ev-rem)), var(--ev-floor-body));
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(-0.4em);
+  transition: opacity var(--ev-dur-control) var(--ev-ease), transform var(--ev-dur-control) var(--ev-ease);
+}
+.evc-disclosure__item[data-open] .evc-disclosure__body { opacity: 1; transform: none; }
+.evc-disclosure__body > * { margin: 0; max-width: 46em; text-wrap: pretty; }
+.evc-disclosure__lead { color: var(--ev-fg-90); font-weight: 500; line-height: 1.55; }
+/* Bullets drawn as small signal dots (host resets often strip list markers). */
+.evc-disclosure__body ul { display: grid; gap: 0.45em; padding: 0; list-style: none; }
+.evc-disclosure__body ul > li { position: relative; padding-left: 1.1em; }
+.evc-disclosure__body ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--controls-signal);
+}
+
 /* ── Segmented progress ─────────────────────────────────────────────── */
 
 .evc-progress {
@@ -556,6 +718,9 @@ textarea.evc-field__input { min-height: 78px; resize: vertical; line-height: 1.5
 @keyframes evc-charge { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .evc-progress > [data-state="done"] .evc-progress__fill { background: var(--controls-signal); transform: none; }
 .evc-progress > [data-state="current"] .evc-progress__cell { transform: scaleY(1.5); box-shadow: 0 0 10px -2px color-mix(in oklab, var(--ev-fg) 45%, transparent); }
+/* Next target: a neutral 30 % foreground fill (a step above pending, below
+   current; never the accent, so it reads with any client colour). */
+.evc-progress > [data-state="next"] .evc-progress__fill { background: color-mix(in oklab, var(--ev-fg) 30%, transparent); transform: none; }
 /* State inks rise in through TextFill (RULES §1). */
 .evc-progress__caption { overflow: hidden; color: var(--ev-fg-35); white-space: nowrap; }
 .evc-progress__caption:empty::before { content: "\200b"; }
@@ -569,6 +734,16 @@ textarea.evc-field__input { min-height: 78px; resize: vertical; line-height: 1.5
 @media (max-width: 520px) { .evc-progress__caption { display: none; } }
 .evc-progress--lg .evc-progress__cell { height: 6px; border-radius: 1.5px; }
 .evc-progress--lg > [data-state="current"] .evc-progress__cell { transform: none; }
+/* At instrument size the next cell is also framed (state as frame). */
+.evc-progress--lg > [data-state="next"] .evc-progress__cell { overflow: visible; }
+.evc-progress--lg > [data-state="next"] .evc-progress__cell::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 2.5px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ev-fg) 50%, transparent);
+  pointer-events: none;
+}
 
 /* Interactive: each segment is a button with a 44px hit area around the thin cell. */
 .evc-progress__hit {

@@ -1,8 +1,36 @@
 # controls changelog
 
-## Unreleased
+## 1.7.0
 
-Docs only, no version bump. README: `Tag`'s `dot` marks a status only (live,
+Additive, opt-in. Requires `foundation` ≥ 1.9.0 (unchanged). Existing
+markup renders identically unless the new props are used.
+
+- **`SegmentedProgress` next target**: `isNext?: (i) => boolean`.
+  `ProgressCellState` gains `"next"` (`PROGRESS_CELL_STATES` exported): a
+  neutral 30 % foreground cell, framed at `size="lg"`, caption ink
+  `--ev-fg-65`, spoken status `copy.stepStatus.next`.
+- **`DisclosureRows` + `useDisclosure`** (new `src/Disclosure.tsx`):
+  multi-open disclosure rows on tonal surfaces (`DISCLOSURE_SURFACES`
+  rows / tiles, `DISCLOSURE_COLUMNS` 1 / 2), controlled (`open` +
+  `onOpenChange(open, { action, id })`) or not (`defaultOpen`), toggle
+  orb by liquid fill, press jelly on the orb only, `aria-expanded` /
+  `aria-controls`, heading level, ↑ / ↓ / Home / End between heads, bodies
+  in the HTML and `hidden="until-found"` once hydrated. The hook drives
+  host group controls: `expandAll`, `collapseAll`, `isolate`, `reveal`,
+  `allOpen`, `isolated`.
+- **`SegmentedControl`** accepts `value={null}`: no option checked (a mixed
+  state); the first option keeps the tab stop. A string `value` behaves as
+  before.
+- `useStepStatus()` exported (spoken cell status in the provider's locale).
+- Config changes (client-owned `controls.config.tsx`, not overwritten by
+  sync): `stepStatus.next?` added to the `ControlsCopy` type and to the FR
+  / EN defaults ("prochaine" / "next"). Optional: a config written before
+  1.7.0 keeps compiling and the package falls back to those strings. Add
+  the key by hand to translate it.
+- CSS: `.evc-disclosure*` (tokens `--evc-disclosure-row`, `-row-alt`,
+  `-wash`, `-orb`), `.evc-progress > [data-state="next"]`.
+
+Docs (earlier, unreleased): `Tag`'s `dot` marks a status only (live,
 draft / sent…), never decoration (RULES §8: only the boxed REC dot is
 banned).
 

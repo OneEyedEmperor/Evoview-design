@@ -179,6 +179,13 @@
   --ps-frame-color: color-mix(in oklab, var(--process-signal) 72%, transparent);
   --ps-halo: 0 18px 44px -26px var(--process-deep);
 }
+/* Next target (still boards with explicit states): a neutral 1px frame in
+   the foreground, never the accent, and the pending card one step more
+   present (lighter veil, clearer title, ringed orb). */
+.ps-card[data-state="next"] {
+  --ps-frame: 1px;
+  --ps-frame-color: color-mix(in oklab, var(--ev-fg) 42%, transparent);
+}
 .ps-card--interactive { cursor: pointer; }
 /* A card linking its dossier view renders as <a>: same box as the div. */
 a.ps-card { display: block; color: inherit; text-decoration: none; }
@@ -212,6 +219,7 @@ a.ps-card { display: block; color: inherit; text-decoration: none; }
 .ps-card[data-state="active"] .ps-card__picture { animation: ps-picture-in 700ms var(--ev-ease-cinematic) both; }
 .ps-card[data-state="active"] .ps-card__img { filter: none; animation-name: ps-drift; }
 .ps-card[data-state="complete"] .ps-card__img { filter: grayscale(0.25); }
+.ps-card[data-state="next"] .ps-card__img { filter: grayscale(0.6) brightness(0.9); }
 @keyframes ps-picture-in {
   from { clip-path: inset(49% 0 49% 0); filter: brightness(2.2); }
   45% { clip-path: inset(0 0 0 0); filter: brightness(1.4); }
@@ -254,7 +262,13 @@ a.ps-card { display: block; color: inherit; text-decoration: none; }
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.ps-card:not([data-state="idle"]) .ps-card__pending { opacity: 0; }
+.ps-card:not([data-state="idle"], [data-state="next"]) .ps-card__pending { opacity: 0; }
+.ps-card[data-state="next"] .ps-card__veil { background-color: rgba(0, 0, 0, 0.44); }
+.ps-card[data-state="next"] .ps-card__orb {
+  background: rgba(0, 0, 0, 0.36);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.72), 0 0 0 4px rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
 
 .ps-card__loader {
   position: absolute;
@@ -352,6 +366,7 @@ a.ps-card { display: block; color: inherit; text-decoration: none; }
 
 .ps-card__title { position: relative; min-width: 0; color: var(--ev-fg-35); transition: color 350ms ease; }
 .ps-card[data-state="active"] .ps-card__title { color: var(--ps-ribbon-fg); }
+.ps-card[data-state="next"] .ps-card__title { color: var(--ev-fg-65); }
 .ps-card__type { display: inline-block; }
 .ps-card[data-state="active"] .ps-card__type { animation: ps-type 800ms steps(15) both; }
 @keyframes ps-type { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
@@ -473,6 +488,10 @@ a.ps-card { display: block; color: inherit; text-decoration: none; }
   border-color: color-mix(in oklab, var(--process-signal) 55%, transparent);
   background: color-mix(in oklab, var(--process-accent) 16%, transparent);
 }
+.ps-index__btn[data-state="next"] { border-color: color-mix(in oklab, var(--ev-fg) 42%, transparent); }
+.ps-index__btn[data-state="next"] .ps-index__orb { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, currentColor 70%, transparent); --ev-orb-rest-ink: var(--ev-fg); }
+/* Explicit states: the card on the monitor is the one chosen, whatever its state. */
+.ps-index__btn[data-shown]:not([data-state="active"]) { background: color-mix(in oklab, var(--ev-fg) 11%, transparent); }
 
 .ps-monitor { display: grid; }
 .ps-monitor__slot { grid-area: 1 / 1; min-width: 0; }
