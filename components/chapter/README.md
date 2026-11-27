@@ -135,7 +135,7 @@ mark). `attribution.href: null` pauses the link while evoview.be isn't live
 | `ChapterContact` | `layout` | `CHAPTER_CONTACT_LAYOUTS`: `columns` · `split` · `band` | **columns** when the place has a photo and the hours matter as much as the details, **split** for a place worth showing large, **band** for a compact end-of-page block |
 | `ChapterContact` | `hours` | `CHAPTER_CONTACT_HOURS_VIEWS`: `today` · `week` | **week** when hours vary from day to day |
 | `ChapterFooter` | `layout` | `CHAPTER_FOOTER_LAYOUTS`: `bar` · `panel` | **bar** for a one-page site, **panel** for a multi-page site |
-| `ChapterFooter` | `navPlacement` (1.8.0, panel only) | `CHAPTER_FOOTER_NAV_PLACEMENTS`: `inline` · `row` | **row** when the page names are long or many: the tiles get their own row under brand · socials at every width |
+| `ChapterFooter` | `navPlacement` (1.8.0, panel only) | `CHAPTER_FOOTER_NAV_PLACEMENTS`: `inline` · `row` | **row** when the page names are long or many: the tiles get their own row under brand · socials at every width (inline keeps the brand whole but, with a tagline and long names at 1024, squeezes the tagline to one word per line: pick row) |
 
 ## Expression (adapt)
 
