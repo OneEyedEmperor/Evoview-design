@@ -750,11 +750,18 @@ function DossierLayer({ config, view, hrefFor, onNavigate, className, rest, clos
                   className="evd-toast"
                   role="status"
                   data-anchor={entryIndex < entries.length - 1 ? "next" : "end"}
-                  style={{
-                    // Docked in the strip, over the cell it opens (the next tab; the last cell at the end): never over the copy.
-                    width: `calc((100% - var(--evd-strip-overview)) / ${tabs.length} - 4px)`,
-                    ...(entryIndex < entries.length - 1 ? { left: `calc(var(--evd-strip-overview) + (100% - var(--evd-strip-overview)) * ${(tabs.indexOf(entryIndex) + 1) / tabs.length})` } : {}),
-                  }}
+                  style={(() => {
+                    // Docked in the strip from the cell it opens (the next tab; the last cell at the end), never over the
+                    // copy; at least that cell wide, up to two cells for a long name. Over the last cell it grows leftwards.
+                    const cell = `((100% - var(--evd-strip-overview)) / ${tabs.length})`;
+                    const at = tabs.indexOf(entryIndex) + 1;
+                    const fromLeft = entryIndex < entries.length - 1 && at < tabs.length - 1;
+                    return {
+                      minWidth: `calc(${cell} - 4px)`,
+                      maxWidth: `calc(2 * ${cell} - 4px)`,
+                      ...(fromLeft ? { left: `calc(var(--evd-strip-overview) + ${cell} * ${at})` } : { right: "4px" }),
+                    };
+                  })()}
                 >
                   <RouteLink className="evd-toast__action" data-ev-jelly="" href={href(nextView)} onFollow={goNextEntry} aria-label={nextAria}>
                     <span>

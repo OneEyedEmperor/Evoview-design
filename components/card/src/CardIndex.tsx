@@ -118,7 +118,7 @@ const IndexCard = memo(function IndexCard({ item, order, tagged, mark, copy, siz
         {/* Kept empty on untagged cards of a tagged index, so titles share a line across a row. */}
         {tagged && <div className="cix-meta">{item.tag && (
               <Readout size="lg" className="cix-tag">
-                <TextFill ink={item.current ? "var(--ev-accent-signal)" : undefined}>{item.tag}</TextFill>
+                {item.current ? <TextFill ink="var(--ev-accent-signal)">{item.tag}</TextFill> : item.tag}
               </Readout>
             )}</div>}
         <Title className="cix-title ev-t-card">

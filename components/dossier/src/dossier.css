@@ -335,8 +335,7 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
   /* Completion toast: a white card docked in the strip, over the cell it opens (the next tab; the last entry's toast,
      which leaves for the next universe or the overview, over the last cell). It never covers the reading copy; the
      strip's track stays visible under it. */
-  .evd-toast { position: absolute; z-index: 1; top: 4px; bottom: 7px; display: flex; animation: evd-toast-in 420ms var(--ev-ease-cinematic) both; }
-  .evd-toast[data-anchor="end"] { right: 4px; }
+  .evd-toast { position: absolute; z-index: 1; top: 4px; bottom: 7px; display: flex; width: max-content; animation: evd-toast-in 420ms var(--ev-ease-cinematic) both; }
   .evd-toast .evd-toast__action {
     display: flex;
     width: 100%;
@@ -355,10 +354,10 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
     /* Hover pours the lighter plate in (foundation SurfaceFill, RULES §1). */
     --ev-surface-lit: #f3f3f2;
   }
-  .evd-toast .evd-toast__action > span:first-child, .evd-toast .ev-surface-fill > span:first-child { display: flex; min-width: 0; align-items: baseline; gap: 10px; }
+  /* Kicker over the name, so the name keeps the width (where the reader goes next). */
+  .evd-toast .evd-toast__action > span:first-child, .evd-toast .ev-surface-fill > span:first-child { display: grid; min-width: 0; gap: 2px; }
   .evd-toast small {
     display: block;
-    flex: 0 0 auto;
     color: color-mix(in oklab, var(--dossier-accent) 60%, #151515);
     font-family: var(--ev-font-readout);
     font-size: 9px;

@@ -6,8 +6,8 @@
 Requires nothing new (foundation ≥ 1.14.0, controls ≥ 1.3.0). Config changes: none.
 
 **Default changes (RULES fixes; visible on the next sync):**
-- `ChapterTicker`: 11px (was 10) in `--ev-fg-65` (was `--ev-fg-35`, 2.4:1 on paper), so it meets the label floor and ≥ 4.5:1 in every tone (RULES §0). Items may wrap (row gap .4em) instead of overflowing; `phone="show"` stacks one item per line without separators.
-- `ChapterFooter layout="panel"`: from 1024 the brand column never shrinks below its own content (long page names used to squeeze and overlap it): `minmax(min-content, 1fr)`, the tiles give way and wrap, right-aligned. A panel whose tiles fit renders as before (measured identical at 1440 and 1024). Tile labels wrap onto two lines instead of being cut (phones: two tiles per row, multi-line).
+- `ChapterTicker`: 11px (was 10) in `--ev-fg-65` (was `--ev-fg-35`, 2.4:1 on paper), so it meets the label floor and ≥ 4.5:1 in every tone (RULES §0). The current item now differs from the rest by its dot and full ink rather than by a large ink step. Items may wrap (row gap .4em) instead of overflowing; `phone="show"` stacks one item per line without separators.
+- `ChapterFooter layout="panel"`: from 1024 the brand column never shrinks below its own content (long page names used to squeeze and overlap it): `minmax(min-content, 1fr) fit-content(50%) auto`: the tiles take at most half the row and wrap, right-aligned. A panel whose tiles fit renders as before (measured identical at 1440 and 1024). Tile labels wrap onto two lines instead of being cut (phones: two tiles per row, multi-line).
 
 **Additive:**
 - `ChapterStory level={1}`: a page that opens on a story gets a visible h1 (`level?: 1 | 2 | 3`).

@@ -263,7 +263,7 @@ live (the mark stays, unlinked); restore the URL to relink.
   (`surface` from `CHAPTER_ROWS_SURFACES`: `rows` for info sheets and
   programmes, default · `tiles` for peers; `numbered` only for a real
   sequence, shown by `marker` from `CHAPTER_ROWS_MARKERS`: `gauge` default,
-  the step gauge · `orb`, a bare number in an orb; `span` from
+  the step gauge (one cell per row: up to ~8 rows; longer lists take `orb`) · `orb`, a bare number in an orb; `span` from
   `CHAPTER_ROWS_SPANS`: `copy` default · `full` (the whole rail); `columns`
   1 / 2 (peers side by side from 1024); per row optional `media`, `marks`
   and `action` (a link at the foot of the row); `collapsible` rows that open

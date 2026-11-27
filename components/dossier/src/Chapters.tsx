@@ -227,7 +227,8 @@ export function ChapterRows({ rows, numbered = false, marker = "gauge", span = "
         className={cn("evd-disclosure", span === "full" && "evd-disclosure--full", className)}
         items={rows.map((row, i) => ({
           id: row.id,
-          index: row.index ?? (numbered ? <StepGauge current={i + 1} total={rows.length} className="evd-rows__gauge" /> : undefined),
+          // Disclosure items are not an <ol>: the gauge speaks the position.
+          index: row.index ?? (numbered ? <StepGauge current={i + 1} total={rows.length} srLabel={`${i + 1} / ${rows.length}`} className="evd-rows__gauge" /> : undefined),
           label: row.label,
           lead: row.lead,
           detail: row.action ? (

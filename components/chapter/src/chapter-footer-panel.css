@@ -145,10 +145,10 @@
 
 /* One row from 1024: brand · tiles · socials. The brand never shrinks below
    its own content (long page names used to squeeze and overlap it); the
-   tiles give way first and wrap onto more lines, right-aligned. */
+   tiles take at most half the row and wrap onto more lines, right-aligned. */
 @media (min-width: 1024px) {
   .ev-chapter__panel:not([data-nav="row"]) {
-    grid-template-columns: minmax(min-content, 1fr) auto auto;
+    grid-template-columns: minmax(min-content, 1fr) fit-content(50%) auto;
     grid-template-areas: "brand nav socials";
     column-gap: calc(2 * var(--ev-rem));
   }

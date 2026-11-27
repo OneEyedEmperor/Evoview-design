@@ -14,7 +14,8 @@ export type NavDeckEntry = {
   /** Stable identifier; also the key into `NavbarConfig.trays`. */
   key: string;
   label: string;
-  /** Longer accessible name for a pill that shows a short word (the verbatim page name). Default `label`. */
+  /** Longer accessible name for a pill that shows a short word (the verbatim page name). Must contain the visible
+      `label` (WCAG 2.5.3, voice control). Default `label`. */
   ariaLabel?: string;
   /** One of the built-in marks, or any inline SVG/element sized 1em
       (a lucide icon works as is). */
