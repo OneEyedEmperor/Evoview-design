@@ -227,7 +227,7 @@ export default function NavFinderMobile({ config, activeKey, current, accent }: 
                     "aria-current": isCurrent ? current : undefined,
                     "aria-expanded": hasTray ? tray === entry.key : undefined,
                     "aria-controls": hasTray ? trayId : undefined,
-                    "aria-label": entry.content ? entry.label : deckLabel(entry, page).aria,
+                    "aria-label": entry.content ? (entry.ariaLabel ?? entry.label) : deckLabel(entry, page).aria,
                     className: `nav-deck-pill nav-control-focus${entry.cta ? " nav-deck-pill--cta" : ""}`,
                     "data-ev-jelly": "",
                     style: { "--nav-orb-accent": entry.accent, "--nav-entry-index": index } as CSSProperties,

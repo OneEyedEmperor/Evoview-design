@@ -435,7 +435,7 @@ export default function NavFinder({ config, activeKey, current, accent }: { conf
                     "aria-current": activeKey === entry.key ? current : undefined,
                     "aria-expanded": hasTray ? tray === entry.key : undefined,
                     "aria-controls": hasTray ? trayId : undefined,
-                    "aria-label": entry.content ? entry.label : deckLabel(entry, page).aria,
+                    "aria-label": entry.content ? (entry.ariaLabel ?? entry.label) : deckLabel(entry, page).aria,
                     className: `nav-deck-pill nav-control-focus${entry.cta ? " nav-deck-pill--cta" : ""}`,
                     "data-ev-jelly": "",
                     style: { "--nav-orb-accent": entry.accent, "--nav-entry-index": index } as CSSProperties,
@@ -478,7 +478,7 @@ export default function NavFinder({ config, activeKey, current, accent }: { conf
         <div
           id={trayId}
           role="group"
-          aria-label={trayEntry ? trayEntry.label : undefined}
+          aria-label={trayEntry ? (trayEntry.ariaLabel ?? trayEntry.label) : undefined}
           aria-hidden={tray === null}
           className="nav-tray nav-glass-panel rounded-[var(--nav-radius-lg)] p-[0.75em]"
         >

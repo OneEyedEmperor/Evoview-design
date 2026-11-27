@@ -1,9 +1,14 @@
 # navbar changelog
 
 
-## 2.10.4
+## 2.11.0
 
-Fixes (RULES §1 / §7). No API or config change. Requires nothing new.
+Requires nothing new. Config changes: none (a new optional field; types in package `types.ts`).
+
+**Additive:**
+- `NavDeckEntry.ariaLabel?`: a longer accessible name for a pill that shows a short word (the verbatim page name). It names the pill (and its tray, the "page (pill)" name when a page title shows), defaulting to `label`.
+
+**Fixes (RULES §1 / §7, default changes, no API change):**
 
 - The Menu trigger (finder pill, desktop and phone) has a hit area ≥ 44px tall (an invisible centred span); the pill's look is unchanged (it measured 91 × 40 at 390).
 - Tray rows number their orbs with the bare number ("1", not "01"; RULES §1).

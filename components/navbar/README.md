@@ -78,7 +78,7 @@ is a library change, never a client edit (RULES §13):
 
 ## Expression (adapt)
 
-Config only: copy, language, routes/anchors, deck count (3–6) and order,
+Config only: copy (a pill's `label` is its short word; `ariaLabel`, 2.11.0, carries the longer accessible name, e.g. the verbatim page name), language, routes/anchors, deck count (3–6) and order,
 which pill is the CTA, icons (lucide or custom nodes), `accent`, every
 `vars` token, logo, tray contents and covers (`--nav-tray-card-h`,
 `--nav-tray-w`); tokens can also live in the client-owned `navbar.theme.css`.

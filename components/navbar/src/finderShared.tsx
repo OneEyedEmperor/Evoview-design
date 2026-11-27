@@ -287,8 +287,8 @@ export function useCurrentPage(config: NavbarConfig, activeKey: string | undefin
     own title); its link still goes to the section, so the accessible name
     carries both. */
 export function deckLabel(entry: NavDeckEntry, page: CurrentPage | null): { text: string; aria?: string } {
-  if (!page || page.entry.key !== entry.key || page.title === entry.label) return { text: entry.label };
-  return { text: page.title, aria: `${page.title} (${entry.label})` };
+  if (!page || page.entry.key !== entry.key || page.title === entry.label) return { text: entry.label, aria: entry.ariaLabel };
+  return { text: page.title, aria: `${page.title} (${entry.ariaLabel ?? entry.label})` };
 }
 
 /** A deck pill's label; a change of text glides the pill's width and brings
