@@ -1,5 +1,22 @@
 # controls changelog
 
+
+## 1.8.0
+
+Requires `foundation` ≥ 1.9.0 (unchanged). Config changes: none.
+
+**Default changes (RULES §0 / §7 fixes; visible on the next sync, e.g. every client form):**
+- `UnderlineField` label 11px (was 9px, letter-spacing .16em) in `--ev-fg-65` (was `--ev-fg-55`, 4.46:1 on paper); hint in `--ev-fg-65`.
+- `GhostAction` label 11px (was 10px) in `--ev-fg-65` (was `--ev-fg-55`). Its hover ink (foreground) is unchanged.
+- `PrimaryPlate`: a long label wraps inside the plate (left-aligned, balanced) instead of an ellipsis; `max-width: 100%`. Single-line plates keep their height.
+- `SegmentedProgress` interactive cells: the hit area is 44px tall and spans the cell's full pitch (half the gap each side; was cell + 4px), so taps never land on a neighbour. 44 × 44 wherever the pitch is ≥ 44px; a map denser than that (e.g. 32 cells at 390) cannot give every cell 44px of width without overlapping: drop `onSelect` on phones there (RULES §7, the mechanism changes) or use `size="xl"` with fewer cells.
+
+**Additive:**
+- `SegmentedProgress size="xl"` (`PROGRESS_SIZES`): 12px cells in the instrument shell.
+- `SegmentedProgress isDimmed?(i)`: cells excluded by a host filter step back (opacity .28, eased); their state and selectability are unchanged.
+- `PrimaryPlate block="phone"`: full width below 768 only.
+- Showcase: a season map (`size="xl"`, `isNext`, `isDimmed` driven by a chip filter) under the timed instrument.
+
 ## 1.7.0
 
 Additive, opt-in. Requires `foundation` ≥ 1.9.0 (unchanged). Existing

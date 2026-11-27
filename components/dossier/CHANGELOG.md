@@ -1,5 +1,25 @@
 # dossier changelog
 
+
+## 1.18.0
+
+Requires nothing new (foundation ≥ 1.16.0, controls ≥ 1.7.0). Config changes: the client-owned demo `dossier.config.tsx` moves the workshop programme's group controls into `ChapterHead side` and adds an "after the workshop" chapter (two peer tiles with actions); nothing to change in an existing client config.
+
+**Default changes (RULES fixes; visible on the next sync):**
+- Heading outline: inside an entry that renders its own h1 (`heading: "content"`), `ChapterHead level="heading"` defaults to h2 (was h3), `ChapterPayoff` to h2 (was h3) and collapsible row heads to h3 (was h4), so the outline never skips a level. Entries with the header h1 are unchanged. An explicit `as` still wins.
+- `ChapterRows numbered`: the order is the step gauge (RULES §1 stacked-list norm), no longer a padded readout ("01"). An authored `row.index` (a code, a time) stays text. Collapsible numbered rows show the gauge too.
+- Chapter strip: the active tab's numeral loses its filled accent box; every numeral stays a low-opacity readout (the modal counter exemption, RULES §1). The active tab is still its tone, the accent track and the title ink.
+- Completion toast: docked inside the chapter strip, over the cell it opens (the next tab; the last cell at the end), one line (kicker · next label · arrow). It no longer floats under the strip over the reading copy.
+
+**Additive:**
+- `ChapterRows marker` (`CHAPTER_ROWS_MARKERS`: `gauge` default · `orb`): `orb` = a bare number in an orb, foreground plate at rest, the instance accent rising on hover (OrbFill).
+- `ChapterRows span` (`CHAPTER_ROWS_SPANS`: `copy` default · `full`): the whole rail under a ChapterHead.
+- `ChapterRows columns={2}` for static rows (was collapsible only): peers side by side from 1024, label over detail, one height per row.
+- `ChapterRow.action?`: at the foot of the row body (a GhostAction link).
+- `ChapterHead side?`: a node in the copy column after lead / body (group controls of collapsible rows).
+- `ChapterSpecimen flush?`: edge-to-edge bands, the note a padded band on the card tone.
+- `ChapterOutlineContext` (internal, provided by the dossier body).
+
 ## 1.17.0
 
 Additive, opt-in. **Requires `controls` ≥ 1.7.0** (`DisclosureRows`);

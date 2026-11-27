@@ -415,6 +415,7 @@ export default function NavFinder({ config, activeKey, current, accent }: { conf
                 onClick={handleTriggerClick}
                 tabIndex={open ? -1 : 0}
               >
+                <span className="nav-finder-hit" aria-hidden="true" />
                 <ReticleMark hud={config.reticle === "hud"} covered={open} />
                 <span className="nav-finder-word">{labels.menu}</span>
               </button>

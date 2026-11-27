@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { OrbFill, Readout, cn, followRouteLink, useInViewPause, useMediaReady, type OrbFillController } from "../foundation";
+import { OrbFill, Readout, TextFill, cn, followRouteLink, useInViewPause, useMediaReady, type OrbFillController } from "../foundation";
 import { IndexSeam } from "./IndexSeam";
 import type { CardHeadingLevel, CardIndexColumns, CardIndexCopy, CardIndexDefinition, CardIndexItem } from "./types";
 
@@ -65,7 +65,7 @@ export function CardIndex({
             <li key={item.id}>
               <IndexCard
                 item={item}
-                order={numbered ? i + 1 : undefined}
+                order={numbered ? (item.number ?? i + 1) : undefined}
                 tagged={tagged}
                 mark={mark}
                 copy={copy}
@@ -104,6 +104,8 @@ const IndexCard = memo(function IndexCard({ item, order, tagged, mark, copy, siz
       target={item.external ? "_blank" : undefined}
       rel={item.external ? "noopener noreferrer" : undefined}
       draggable={false}
+      aria-current={item.current ? "step" : undefined}
+      data-current={item.current || undefined}
       onClick={onOpen && !item.external ? (e) => followRouteLink(e, () => onOpen(item, e)) : undefined}
     >
       <IndexWell item={item} mark={mark} copy={copy} sizes={sizes} />
@@ -114,9 +116,14 @@ const IndexCard = memo(function IndexCard({ item, order, tagged, mark, copy, siz
           </span>
         )}
         {/* Kept empty on untagged cards of a tagged index, so titles share a line across a row. */}
-        {tagged && <div className="cix-meta">{item.tag && <Readout size="lg" className="cix-tag">{item.tag}</Readout>}</div>}
+        {tagged && <div className="cix-meta">{item.tag && (
+              <Readout size="lg" className="cix-tag">
+                <TextFill ink={item.current ? "var(--ev-accent-signal)" : undefined}>{item.tag}</TextFill>
+              </Readout>
+            )}</div>}
         <Title className="cix-title ev-t-card">
           {item.title}
+          {item.status && <span className="ev-sr"> · {item.status}</span>}
           {item.external && <span className="ev-sr"> {copy.newTab}</span>}
         </Title>
         {item.body && <p className="cix-body">{item.body}</p>}

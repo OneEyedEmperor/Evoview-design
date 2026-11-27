@@ -1,5 +1,15 @@
 # card changelog
 
+
+## 2.6.0
+
+Additive. Requires nothing new. Config changes: none (new optional item fields; types in package `types.ts`).
+
+- `CardIndexItem.current?: boolean`: the tag is lit in the accent signal (TextFill), the card carries `aria-current="step"`. Give the current card a tag so its state is not colour alone.
+- `CardIndexItem.status?: string`: spoken state appended to the card's accessible name ("active", "locked", "4 steps").
+- `CardIndexItem.number?: number`: the orb's number when it is not the position.
+- Showcase: the index scene gains a "Current page" setting.
+
 ## 2.5.0
 
 - New composition `CardIndex` (additive): an index of peer destinations

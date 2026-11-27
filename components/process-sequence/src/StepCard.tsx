@@ -16,6 +16,8 @@ type StepCardProps = {
   /** Key of the active run (restarts the fill animation). */
   runKey: string;
   mark: CompletionMark;
+  /** Shown on the card in every state and spoken in its name (captions="cards"). */
+  caption?: string;
   /** Spoken state ("En cours", …); the card shows state through its frame only. */
   statusLabel: string;
   /** Spoken "Étape 2 sur 4". */
@@ -31,7 +33,7 @@ type StepCardProps = {
   ghost?: boolean;
 };
 
-export function StepCard({ step, index, state, clock, runKey, mark, statusLabel, stepOf, loading, onOpen, href, openHint, ghost }: StepCardProps) {
+export function StepCard({ step, index, state, clock, runKey, mark, caption, statusLabel, stepOf, loading, onOpen, href, openHint, ghost }: StepCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hydrated = useHydrated();
   const video = isVideo(step.media);
@@ -57,7 +59,7 @@ export function StepCard({ step, index, state, clock, runKey, mark, statusLabel,
   const fill = state === "active" ? sequenceFillStyle(clock) : undefined;
   const open = ghost ? undefined : onOpen;
   const interactive = !!open;
-  const name = `${index + 1} ${step.title} · ${statusLabel}`;
+  const name = `${index + 1} ${step.title}${caption ? ` · ${caption}` : ""} · ${statusLabel}`;
 
   const shared = {
     className: cn("ps-card", interactive && "ps-card--interactive"),
@@ -100,6 +102,11 @@ export function StepCard({ step, index, state, clock, runKey, mark, statusLabel,
             </span>
           )}
           {state === "complete" && !ghost && <Mark kind={mark} step={step} index={index} />}
+          {caption && (
+            <span className="ev-t-readout ps-card__caption ps-card__caption--media" aria-hidden="true">
+              {caption}
+            </span>
+          )}
         </div>
         <div className="ps-card__collapse">
           <div className="ps-card__clip">
@@ -108,6 +115,11 @@ export function StepCard({ step, index, state, clock, runKey, mark, statusLabel,
               <h3 className="ev-t-card ps-card__title">
                 <span className="ps-card__type">{step.title}</span>
               </h3>
+              {caption && (
+                <p className="ev-t-readout ps-card__caption" aria-hidden="true">
+                  {caption}
+                </p>
+              )}
               <span className="ps-card__progress" aria-hidden="true">
                 <span key={runKey} className="ps-card__fill" style={fill} />
               </span>

@@ -5,6 +5,9 @@ import type { ChapterTone } from "./Chapter";
 /** bar: one row (logo · legal + links · credit) · panel: brand + tagline · page tiles · socials, over contact · legal, credit centred. */
 export const CHAPTER_FOOTER_LAYOUTS = ["bar", "panel"] as const;
 export type ChapterFooterLayout = (typeof CHAPTER_FOOTER_LAYOUTS)[number];
+/** Panel page tiles from 1024: inline (brand · tiles · socials, tiles wrap) · row (tiles on their own row at every width, for long page names). */
+export const CHAPTER_FOOTER_NAV_PLACEMENTS = ["inline", "row"] as const;
+export type ChapterFooterNavPlacement = (typeof CHAPTER_FOOTER_NAV_PLACEMENTS)[number];
 
 export type ChapterFooterProps = {
   config: ChapterConfig;
@@ -12,11 +15,13 @@ export type ChapterFooterProps = {
   tone?: ChapterTone;
   /** Default "bar". "panel" reads `footer.tagline`, `nav`, `socials`, `contact`. */
   layout?: ChapterFooterLayout;
+  /** Panel only: where the page tiles sit from 1024. Default "inline". */
+  navPlacement?: ChapterFooterNavPlacement;
   className?: string;
 };
 
 /** Site footer on the wide rail, ending on the Evoview attribution. */
-export function ChapterFooter({ config, tone = "light", layout = "bar", className }: ChapterFooterProps) {
+export function ChapterFooter({ config, tone = "light", layout = "bar", navPlacement = "inline", className }: ChapterFooterProps) {
   usePressJelly();
   return (
     <footer
@@ -25,7 +30,7 @@ export function ChapterFooter({ config, tone = "light", layout = "bar", classNam
       data-layout={layout}
       data-nav-tone={tone === "dark" ? "dark" : "light"}
     >
-      <div className="ev-rail ev-rail--wide">{layout === "panel" ? <Panel config={config} /> : <Bar config={config} />}</div>
+      <div className="ev-rail ev-rail--wide">{layout === "panel" ? <Panel config={config} navPlacement={navPlacement} /> : <Bar config={config} />}</div>
     </footer>
   );
 }
@@ -118,7 +123,7 @@ function PanelLink({ link, className, newTab, current }: { link: ChapterFooterLi
   );
 }
 
-function Panel({ config }: { config: ChapterConfig }) {
+function Panel({ config, navPlacement }: { config: ChapterConfig; navPlacement: ChapterFooterNavPlacement }) {
   const { brand, footer, attribution } = config;
   const { nav = [], socials = [], contact } = footer;
   const phone = contact?.phone;
@@ -126,7 +131,7 @@ function Panel({ config }: { config: ChapterConfig }) {
 
   return (
     <>
-      <div className="ev-chapter__panel">
+      <div className="ev-chapter__panel" data-nav={navPlacement === "row" ? "row" : undefined}>
         <div className="ev-chapter__panel-brand">
           <Brand brand={brand} />
           {footer.tagline && <p className="ev-t-compact ev-chapter__tagline">{footer.tagline}</p>}

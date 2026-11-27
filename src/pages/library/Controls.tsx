@@ -88,6 +88,13 @@ const T = {
       },
     },
   ],
+  season: {
+    label: { fr: "La saison des soirées", en: "The season of evenings" },
+    filter: { fr: "Afficher", en: "Show" },
+    kinds: { all: { fr: "Tout", en: "All" }, tasting: { fr: "Dégustations", en: "Tastings" }, live: { fr: "Concerts", en: "Concerts" } },
+    months: { fr: ["Sept.", "Oct.", "Nov.", "Déc.", "Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin"], en: ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"] },
+    kindOf: ["tasting", "live", "tasting", "live", "tasting", "tasting", "live", "tasting", "live", "tasting"] as const,
+  },
   menu: {
     label: { fr: "Le menu dégustation", en: "The tasting menu" },
     focus: { fr: "Afficher", en: "Show" },
@@ -239,7 +246,7 @@ function Sheet() {
       <Role n={1} locale={locale} width="wide"><Choices locale={locale} /></Role>
       <Role n={2} locale={locale} width="narrow"><Fields locale={locale} /></Role>
       <Role n={5} locale={locale} width="wide"><Disclosures locale={locale} /></Role>
-      <Role n={3} locale={locale} width="wide"><Timed locale={locale} /></Role>
+      <Role n={3} locale={locale} width="wide"><Timed locale={locale} /><SeasonMap locale={locale} /></Role>
       <Role n={4} locale={locale} width="narrow" paper><PaperFlow locale={locale} /></Role>
     </ControlsProvider>
   );
@@ -517,6 +524,35 @@ function Timed({ locale }: { locale: Locale }) {
           {pause.active ? tr(e.running, locale) : `${tr(e.paused, locale)}${why ? ` · ${tr(why, locale)}` : ""}`}
         </Tag>
       </div>
+    </div>
+  );
+}
+
+/* A still map at map scale ("xl"): past evenings done, this month current, the next one framed; a filter dims the
+   months that don't match (isDimmed), their state unchanged. */
+function SeasonMap({ locale }: { locale: Locale }) {
+  const m = T.season;
+  const months = tr(m.months, locale);
+  const [kind, setKind] = useState<string | null>("all");
+  const current = 3;
+  return (
+    <div className="ctl-season">
+      <ChipGroup
+        label={tr(m.filter, locale)}
+        value={kind}
+        onChange={setKind}
+        options={(["all", "tasting", "live"] as const).map((k) => ({ value: k, label: tr(m.kinds[k], locale) }))}
+      />
+      <SegmentedProgress
+        size="xl"
+        label={tr(m.label, locale)}
+        count={months.length}
+        current={current}
+        labels={months}
+        captions
+        isNext={(i) => i === current + 1}
+        isDimmed={(i) => kind !== "all" && kind !== null && m.kindOf[i] !== kind}
+      />
     </div>
   );
 }

@@ -43,6 +43,10 @@ export type ProcessStep = {
 export const COMPLETION_MARKS = ["check", "numeral", "icon"] as const;
 export type CompletionMark = (typeof COMPLETION_MARKS)[number];
 
+/** Where a step's `caption` shows: instrument (above its segment, locking on as the step completes) · cards (also on every card, in every state, and in its accessible name). */
+export const PROCESS_STEP_CAPTIONS = ["instrument", "cards"] as const;
+export type ProcessStepCaptions = (typeof PROCESS_STEP_CAPTIONS)[number];
+
 export type ProcessSequenceCopy = {
   title: ReactNode;
   /** Accessible name of the segmented instrument and of the phone index. */

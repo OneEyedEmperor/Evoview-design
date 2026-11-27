@@ -38,6 +38,15 @@ export const STORY_INTRO_ALIGNS = ["end", "start"] as const;
 export type StoryIntroAlign = (typeof STORY_INTRO_ALIGNS)[number];
 export const INDEXED_ROWS_SURFACES = ["tiles", "rows"] as const;
 export type IndexedRowsSurface = (typeof INDEXED_ROWS_SURFACES)[number];
+/** Label column of "rows" from 768: short (index 4.25em · label 8.5em · detail) · long (index 5.5em · label 1fr · detail 1.2fr; the heading split stacks below 1280). */
+export const INDEXED_ROWS_LABELS = ["short", "long"] as const;
+export type IndexedRowsLabels = (typeof INDEXED_ROWS_LABELS)[number];
+/** Where the payoff statement and action sit side by side: from 1024 (default) or from 1280 (stacked at 1024–1279, for three results or a long statement). */
+export const PAYOFF_BAND_SPLITS = [1024, 1280] as const;
+export type PayoffBandSplit = (typeof PAYOFF_BAND_SPLITS)[number];
+/** page: site chapter band (96 / 144) · compact: same-tone continuation of the section above (64 / 96) · dossier: inside a portal (64 / 96). */
+export const STORY_RHYTHMS = ["page", "compact", "dossier"] as const;
+export type StoryRhythm = (typeof STORY_RHYTHMS)[number];
 export const PROOF_GRID_HEADING_POSITIONS = ["start", "end"] as const;
 export type ProofGridHeadingAt = (typeof PROOF_GRID_HEADING_POSITIONS)[number];
 
@@ -49,8 +58,15 @@ export type IndexedRow = {
 };
 
 export type IndexedRowsProps = {
-  heading: Lines;
+  /** Optional: omit it when a heading right above already names the rows (a ChapterHeading), and pass that heading's id as `labelledBy`. */
+  heading?: Lines;
+  /** id of the heading that names a headingless chapter. */
+  labelledBy?: string;
   body?: ReactNode;
+  /** Under the heading and body: a ChapterTicker, an instrument. */
+  support?: ReactNode;
+  /** Label column of "rows" from 768. Default "short". */
+  labels?: IndexedRowsLabels;
   /** An ordered sequence; separated by space and scale, never by rules. */
   rows: readonly IndexedRow[];
   /** One proof beside the sequence: it takes the larger side (first on phones); the heading
@@ -108,6 +124,8 @@ export type PayoffBandProps = {
   cta: PayoffCta;
   /** Accent bloom behind the action. Default true. */
   bloom?: boolean;
+  /** Statement | action side by side from this width. Default 1024. */
+  splitFrom?: PayoffBandSplit;
 };
 
 export type StoryChapter =

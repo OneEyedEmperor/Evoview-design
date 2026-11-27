@@ -5,7 +5,7 @@
    list (`buildDossierMenuConfig`); its journal, a live feed (`buildDossierFeedConfig`). Replace the content, keep the shape. Media
    paths point at the library's public placeholders. */
 
-import { EVOVIEW_URL } from "../foundation";
+import { ArrowRight, EVOVIEW_URL } from "../foundation";
 import { GhostAction, PrimaryPlate, SegmentedControl, useDisclosure } from "../controls";
 import { ChapterFigure, ChapterHead, ChapterPayoff, ChapterRows, ChapterSpecimen, ChapterSplit, DossierChapter } from "./Chapters";
 import type { DossierComposition, DossierConfig, DossierCopy, DossierFeed, DossierFeedCards, DossierItem, DossierItemCopy, Locale } from "./types";
@@ -104,6 +104,8 @@ type EntryData = {
   facts: Rows;
   /** Optional chapter of stages that open and close (collapsible rows with group controls). */
   programme?: { heading: L; body: L; stages: { time: string; title: L; lead: L; details: Record<Locale, string[]> }[] };
+  /** Optional chapter of peers side by side, each ending on an action. */
+  after?: { heading: L; peers: { label: L; detail: L; action: L }[] };
 };
 
 type ItemData = {
@@ -486,6 +488,21 @@ const DATA: ItemData[] = [
           fr: [["Quand", "Un samedi par mois"], ["Pour qui", "De 6 à 10 participants"], ["Prix", "95 € par personne, déjeuner compris"]],
           en: [["When", "One Saturday a month"], ["For", "6 to 10 participants"], ["Price", "€95 per guest, lunch included"]],
         },
+        after: {
+          heading: { fr: "Après l'atelier.", en: "After the workshop." },
+          peers: [
+            {
+              label: { fr: "Le marché du samedi", en: "The Saturday market" },
+              detail: { fr: "Le chef vous emmène choisir les légumes de la semaine, avant l'ouverture.", en: "The chef takes you to pick the week's vegetables, before opening time." },
+              action: { fr: "Voir le marché", en: "See the market" },
+            },
+            {
+              label: { fr: "Offrir l'atelier", en: "Give the workshop" },
+              detail: { fr: "Une carte cadeau valable un an, pour une place ou une table entière.", en: "A gift card valid for a year, for one seat or a whole table." },
+              action: { fr: "Offrir une place", en: "Give a seat" },
+            },
+          ],
+        },
         programme: {
           heading: { fr: "Étape par étape.", en: "Stage by stage." },
           body: { fr: "Chaque geste se fait à la main, à votre rythme, le chef à côté de vous.", en: "Every move is done by hand, at your pace, with the chef beside you." },
@@ -543,18 +560,20 @@ function ProgrammeChapter({ programme, locale }: { programme: NonNullable<EntryD
       <ChapterHead
         title={programme.heading[locale]}
         body={programme.body[locale]}
+        side={
+          <>
+            <SegmentedControl
+              label={T.stagesShow[locale]}
+              value={stages.isolated ?? (stages.allOpen ? "all" : null)}
+              onChange={(v) => (v === "all" ? stages.expandAll() : stages.isolate(v))}
+              options={[{ value: "all", label: T.stagesAll[locale] }, ...ids.map((id) => ({ value: id, label: id }))]}
+            />
+            <GhostAction onClick={stages.allOpen ? stages.collapseAll : stages.expandAll}>
+              {(stages.allOpen ? T.stagesCollapse : T.stagesExpand)[locale]}
+            </GhostAction>
+          </>
+        }
       />
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px 24px" }}>
-        <SegmentedControl
-          label={T.stagesShow[locale]}
-          value={stages.isolated ?? (stages.allOpen ? "all" : null)}
-          onChange={(v) => (v === "all" ? stages.expandAll() : stages.isolate(v))}
-          options={[{ value: "all", label: T.stagesAll[locale] }, ...ids.map((id) => ({ value: id, label: id }))]}
-        />
-        <GhostAction onClick={stages.allOpen ? stages.collapseAll : stages.expandAll}>
-          {(stages.allOpen ? T.stagesCollapse : T.stagesExpand)[locale]}
-        </GhostAction>
-      </div>
       <ChapterRows
         collapsible
         surface="tiles"
@@ -610,11 +629,30 @@ function buildItem(data: ItemData, locale: Locale): DossierItem {
             </ChapterSplit>
           </DossierChapter>
           {e.programme && <ProgrammeChapter programme={e.programme} locale={locale} />}
-          <DossierChapter tone={e.programme ? "b" : "a"}>
+          {e.after && (
+            <DossierChapter tone="b">
+              <ChapterHead title={e.after.heading[locale]} />
+              <ChapterRows
+                surface="tiles"
+                columns={2}
+                span="full"
+                rows={e.after.peers.map((p) => ({
+                  label: p.label[locale],
+                  detail: p.detail[locale],
+                  action: (
+                    <GhostAction href="#" icon={<ArrowRight />} iconPosition="end" onClick={(ev) => ev.preventDefault()}>
+                      {p.action[locale]}
+                    </GhostAction>
+                  ),
+                }))}
+              />
+            </DossierChapter>
+          )}
+          <DossierChapter tone={e.programme && !e.after ? "b" : "a"}>
             <ChapterHead title={T.practical[locale]} body={T.practicalNote[locale]} />
             <ChapterRows rows={e.facts[locale].map(([label, detail]) => ({ label, detail }))} />
           </DossierChapter>
-          <DossierChapter tone={e.programme ? "a" : "b"} variant="payoff">
+          <DossierChapter tone={e.programme && !e.after ? "a" : "b"} variant="payoff">
             <ChapterPayoff
               lines={data.payoff.lines[locale]}
               accentLine={1}

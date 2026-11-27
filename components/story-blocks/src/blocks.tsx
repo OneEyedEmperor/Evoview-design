@@ -6,9 +6,9 @@ import { STORY_INTRO_SIZES, STORY_SEQUENCE_SIZES, storyProofSizes } from "./size
 import type { IndexedRow, IndexedRowsProps, Lines, PayoffBandProps, ProofGridProps, ProofItem, StoryIntroProps } from "./types";
 
 /** Open chapter: separated from its neighbours by the chapter band of space only. */
-function Chapter({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+function Chapter({ id, className, children, data }: { id?: string; className?: string; children: ReactNode; data?: Record<string, string | undefined> }) {
   return (
-    <section aria-labelledby={id} className={cn("evsb-chapter", className)}>
+    <section aria-labelledby={id} className={cn("evsb-chapter", className)} {...data}>
       <div className="ev-rail ev-rail--wide evsb-rail">{children}</div>
     </section>
   );
@@ -108,21 +108,27 @@ function RowList({ rows, surface }: { rows: readonly IndexedRow[]; surface: "til
   );
 }
 
-export function IndexedRows({ heading, body, rows, media, surface = media ? "tiles" : "rows" }: IndexedRowsProps) {
-  const id = useId();
-  const head = (
+export function IndexedRows({ heading, labelledBy, body, support, labels = "short", rows, media, surface = media ? "tiles" : "rows" }: IndexedRowsProps) {
+  const ownId = useId();
+  const hasHead = heading != null;
+  const id = hasHead ? ownId : labelledBy;
+  const data = { "data-labels": labels === "long" ? "long" : undefined };
+  const head = (hasHead || body || support) && (
     <Reveal>
-      <h2 id={id} className="ev-t-heading evsb-heading">
-        {renderLines(heading)}
-      </h2>
-      {body && <p className="ev-t-body evsb-body evsb-body--under">{body}</p>}
+      {hasHead && (
+        <h2 id={ownId} className="ev-t-heading evsb-heading">
+          {renderLines(heading)}
+        </h2>
+      )}
+      {body && <p className={cn("ev-t-body evsb-body", hasHead && "evsb-body--under")}>{body}</p>}
+      {support && <div className="evsb-support">{support}</div>}
     </Reveal>
   );
 
   if (media) {
     const { ratio = 1, ratioPhone, ...figure } = media;
     return (
-      <Chapter id={id} className="evsb-sequence-chapter">
+      <Chapter id={id} className="evsb-sequence-chapter" data={data}>
         <div className="evsb-sequence">
           <div className="evsb-sequence__text">
             {head}
@@ -141,11 +147,15 @@ export function IndexedRows({ heading, body, rows, media, surface = media ? "til
   }
 
   return (
-    <Chapter id={id} className="evsb-rows-chapter">
-      <div className="evsb-split" data-align="start">
-        {head}
+    <Chapter id={id} className="evsb-rows-chapter" data={data}>
+      {head ? (
+        <div className="evsb-split" data-align="start">
+          {head}
+          <RowList rows={rows} surface={surface} />
+        </div>
+      ) : (
         <RowList rows={rows} surface={surface} />
-      </div>
+      )}
     </Chapter>
   );
 }
@@ -193,7 +203,7 @@ export function ProofGrid({ heading, body, headingAt = "start", items }: ProofGr
   );
 }
 
-export function PayoffBand({ lines, accentLine, lead, results, cta, bloom = true }: PayoffBandProps) {
+export function PayoffBand({ lines, accentLine, lead, results, cta, bloom = true, splitFrom = 1024 }: PayoffBandProps) {
   const id = useId();
   const consequenceId = useId();
   const { label, consequence, href, target, rel, onClick } = cta;
@@ -209,7 +219,7 @@ export function PayoffBand({ lines, accentLine, lead, results, cta, bloom = true
   );
 
   return (
-    <Chapter id={id} className={cn("evsb-payoff", bloom && "evsb-payoff--bloom")}>
+    <Chapter id={id} className={cn("evsb-payoff", bloom && "evsb-payoff--bloom")} data={{ "data-split": splitFrom === 1280 ? "1280" : undefined }}>
       <div className="evsb-payoff__grid">
         <div className="evsb-payoff__statement">
           <Reveal>

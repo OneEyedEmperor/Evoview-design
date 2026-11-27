@@ -201,6 +201,12 @@ export type CardIndexItem = {
   body?: string;
   /** State readout in the caption's corner (price, novelty, status). Never a count. */
   tag?: string;
+  /** The current item (the reader's chapter, the active stage): its tag is lit in the signal, the card carries aria-current="step". Give it a tag, so the state is not colour alone. */
+  current?: boolean;
+  /** Spoken state appended to the card's accessible name ("active", "locked", "4 steps"). */
+  status?: string;
+  /** The number in its orb, when it is not its position (a neighbour index showing 8 / 2, a group continuing 5–8). */
+  number?: number;
   media: CardIndexMedia;
   /** The card's destination: every index card is a link. */
   href: string;

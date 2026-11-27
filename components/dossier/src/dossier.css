@@ -314,7 +314,6 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
   }
   .evd-strip__label { overflow: hidden; font-family: var(--ev-font-body); font-size: clamp(11px, 0.85vw, 13px); letter-spacing: 0.015em; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
   .evd-strip__tab[data-state="active"] { background-color: rgb(255 255 255 / 0.045); }
-  .evd-strip__tab[data-state="active"] .evd-strip__num { background: color-mix(in oklab, var(--dossier-accent) 85%, transparent); color: var(--dossier-ink); }
   .evd-strip__progress {
     position: absolute;
     inset: auto 4px 0 0;
@@ -333,17 +332,19 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
   }
   .evd-strip :is(a, button):focus-visible { outline: 2px solid var(--dossier-signal); outline-offset: -4px; }
 
-  /* Completion toast: under the next tab, white card with an accent hairline. */
-  /* Under the tab it opens (the last entry's toast, which leaves for the next universe or the overview, sits under the last tab). The 12px accent stem points at that tab. */
-  .evd-toast { position: absolute; top: calc(100% + 12px); animation: evd-toast-in 420ms var(--ev-ease-cinematic) both; }
-  .evd-toast[data-anchor="end"] { right: 16px; }
-  .evd-toast::before { content: ""; position: absolute; top: -12px; left: 22px; width: 1px; height: 12px; background: var(--dossier-signal); }
-  .evd-toast[data-anchor="end"]::before { right: 22px; left: auto; }
+  /* Completion toast: a white card docked in the strip, over the cell it opens (the next tab; the last entry's toast,
+     which leaves for the next universe or the overview, over the last cell). It never covers the reading copy; the
+     strip's track stays visible under it. */
+  .evd-toast { position: absolute; z-index: 1; top: 4px; bottom: 7px; display: flex; animation: evd-toast-in 420ms var(--ev-ease-cinematic) both; }
+  .evd-toast[data-anchor="end"] { right: 4px; }
   .evd-toast .evd-toast__action {
     display: flex;
+    width: 100%;
+    min-width: 0;
     align-items: center;
-    gap: 24px;
-    padding: 12px 16px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
     border: 1px solid color-mix(in oklab, var(--dossier-accent) 55%, transparent);
     border-radius: var(--ev-radius-tag);
     background: #fff;
@@ -354,9 +355,10 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
     /* Hover pours the lighter plate in (foundation SurfaceFill, RULES §1). */
     --ev-surface-lit: #f3f3f2;
   }
+  .evd-toast .evd-toast__action > span:first-child, .evd-toast .ev-surface-fill > span:first-child { display: flex; min-width: 0; align-items: baseline; gap: 10px; }
   .evd-toast small {
     display: block;
-    margin-bottom: 4px;
+    flex: 0 0 auto;
     color: color-mix(in oklab, var(--dossier-accent) 60%, #151515);
     font-family: var(--ev-font-readout);
     font-size: 9px;
@@ -364,11 +366,11 @@ html:has(.ev-dossier[data-rest-lock][data-phase="open"]) { overflow: hidden; }
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
-  .evd-toast strong { display: block; font-family: var(--ev-font-body); font-size: 13px; font-weight: 600; }
+  .evd-toast strong { display: block; min-width: 0; overflow: hidden; font-family: var(--ev-font-body); font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .evd-toast svg { width: 16px; height: 16px; color: color-mix(in oklab, var(--dossier-accent) 60%, #151515); }
   .evd-toast .evd-toast__action:focus-visible { outline: 2px solid var(--dossier-signal); outline-offset: 3px; }
 }
-@keyframes evd-toast-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes evd-toast-in { from { opacity: 0; transform: translateY(4px); } }
 
 /* ── Viewport, body, atmosphere. */
 .evd-viewport { position: relative; display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
@@ -948,6 +950,7 @@ a.evd-tile { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .evd-head__copy { display: grid; max-width: 46em; gap: 12px; }
 .evd-head__lead { color: var(--ev-fg-90); font-weight: 600; }
 .evd-head__body { color: var(--ev-fg-65); }
+.evd-head__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 @media (min-width: 1024px) {
   @container evd-body (min-width: 900px) {
     .evd-head { grid-template-columns: 0.72fr 1.28fr; column-gap: 3.5em; align-items: end; }
@@ -1017,22 +1020,51 @@ a.evd-tile { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .evd-rows[data-surface="tiles"] > .evd-rows__row { border-radius: var(--ev-radius-surface); }
 .evd-rows--numbered .evd-rows__row { grid-template-columns: auto minmax(0, 1fr); column-gap: 1em; }
 .evd-rows__index { grid-row: 1 / span 2; color: var(--ev-accent-signal); padding-top: 2px; }
+/* numbered: the step gauge (RULES §1 stacked-list norm) or a bare-number orb, at the head of the row. */
+.evd-rows__gauge { grid-row: 1 / span 2; align-self: start; color: var(--ev-accent-signal); font-size: max(0.875em, 12px); }
+.evd-rows__orb {
+  position: relative;
+  display: block;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 2.25em;
+  height: 2.25em;
+  border-radius: 999px;
+  font-family: var(--ev-font-readout);
+  font-size: max(0.875em, 12px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  /* Foreground plate, number in the environment colour; the accent rises on hover (OrbFill, RULES §1). */
+  --ev-orb-rest: var(--ev-fg);
+  --ev-orb-rest-ink: var(--dossier-list, #141416);
+  --ev-orb-lit: var(--dossier-accent);
+  --ev-orb-lit-ink: var(--dossier-ink);
+}
+.evd-rows__action { display: flex; grid-column: -2 / -1; justify-self: start; margin-top: 0.8em; margin-inline: -4px; }
 .evd-rows__label { color: var(--ev-fg); }
 .evd-rows__detail { color: var(--ev-fg-65); font-family: var(--ev-font-body); font-size: max(1em, 13px); line-height: 1.5; }
 /* A list placed straight on the rail sits under the heading's copy column (the 1.28 side), not across the whole rail. */
 @media (min-width: 1024px) {
-  @container evd-body (min-width: 900px) { .evd-rail > .evd-rows { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; } }
+  @container evd-body (min-width: 900px) {
+    .evd-rail > .evd-rows:not([data-span="full"]) { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; }
+    /* columns={2}: peers side by side, label over detail, one height per row. */
+    .evd-rows[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .evd-rows[data-columns="2"] > .evd-rows__row { grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 0.6em; }
+    .evd-rows--numbered[data-columns="2"] > .evd-rows__row { grid-template-columns: auto minmax(0, 1fr); column-gap: 1em; }
+    .evd-rows[data-columns="2"] .evd-rows__detail, .evd-rows[data-columns="2"] .evd-rows__action { grid-column: -2 / -1; }
+  }
 }
 /* Collapsible rows (`ChapterRows collapsible`, controls DisclosureRows): the chapter's list tones, the same
    placement under the heading's copy column (two columns of tiles take the rail). */
 .evd-disclosure { --evc-disclosure-row: var(--dossier-list); --evc-disclosure-row-alt: var(--dossier-list-alt); font-size: inherit; }
 @media (min-width: 1024px) {
-  @container evd-body (min-width: 900px) { .evd-rail > .evd-disclosure:not([data-columns="2"]) { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; } }
+  @container evd-body (min-width: 900px) { .evd-rail > .evd-disclosure:not([data-columns="2"], .evd-disclosure--full) { width: calc((100% - 3.5em) * 1.28 / 2); justify-self: end; } }
 }
 @media (min-width: 768px) {
   .evd-rows__row { grid-template-columns: 11em minmax(0, 1fr); column-gap: 1.5em; align-items: baseline; padding: 1.2em 1.75em 1.3em 1.5em; }
   .evd-rows--numbered .evd-rows__row { grid-template-columns: 2.5em 11em minmax(0, 1fr); }
-  .evd-rows__index { grid-row: auto; }
+  .evd-rows__index, .evd-rows__gauge, .evd-rows__orb { grid-row: auto; }
 }
 
 /* Rows with media (`ChapterRow.media`): the thumbnail is flush with the row's leading edge over its full height, so
@@ -1084,16 +1116,16 @@ a.evd-tile { -webkit-user-drag: none; -webkit-touch-callout: none; }
   color: var(--ev-fg);
   box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.9);
 }
-.evd-specimen:has(> .evd-rows) { gap: 0; padding: 0; }
+.evd-specimen:has(> .evd-rows), .evd-specimen--flush { gap: 0; padding: 0; }
 .evd-specimen > .evd-rows { --dossier-list: #f4f3f1; --dossier-list-alt: #eae8e4; border-radius: 0; }
 .evd-specimen > .evd-rows > .evd-rows__row:first-child { padding-top: 1.5em; }
 .evd-specimen__note { color: var(--ev-fg-55); font-style: italic; }
 /* The note is set smaller than the rows: px padding keeps its text on the rows' left edge. */
-.evd-specimen:has(> .evd-rows) > .evd-specimen__note { padding: 16px 20px 20px; }
-@media (min-width: 768px) { .evd-specimen:has(> .evd-rows) > .evd-specimen__note { padding: 18px 24px 22px calc(1.5 * 16px * var(--ev-scale, 1)); } }
+.evd-specimen:has(> .evd-rows) > .evd-specimen__note, .evd-specimen--flush > .evd-specimen__note { padding: 16px 20px 20px; background: #f4f3f1; }
+@media (min-width: 768px) { .evd-specimen:has(> .evd-rows) > .evd-specimen__note, .evd-specimen--flush > .evd-specimen__note { padding: 18px 24px 22px calc(1.5 * 16px * var(--ev-scale, 1)); } }
 @media (min-width: 1024px) {
   @container evd-body (min-width: 900px) {
-    .evd-specimen { gap: 2.5em; padding: 2.75em 3em 2.5em; }
+    .evd-specimen:not(.evd-specimen--flush) { gap: 2.5em; padding: 2.75em 3em 2.5em; }
     .evd-specimen > .evd-rows > .evd-rows__row:first-child { padding-top: 1.75em; }
   }
 }

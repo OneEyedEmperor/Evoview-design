@@ -82,7 +82,17 @@ visibly near it. Payoff results must be true.
   With or without `media`.
 - `ProofGrid` `headingAt`: `PROOF_GRID_HEADING_POSITIONS` — `start`
   (default) · `end` (the images lead, the claim follows).
-- `PayoffBand`: with or without `results`, `bloom`.
+- `IndexedRows` `labels` (2.8.0): `INDEXED_ROWS_LABELS` — `short` (default)
+  · `long` (rows from 768: index 5.5em · label 1fr · detail 1.2fr; the
+  heading split stacks below 1280). For phase names, long step titles.
+- `IndexedRows` without its own `heading` (2.8.0) when a heading right
+  above names the rows (pass its id as `labelledBy`); `support` puts a
+  ticker or instrument under the heading.
+- `PayoffBand`: with or without `results`, `bloom`; `splitFrom`
+  (`PAYOFF_BAND_SPLITS`: `1024` default · `1280`: statement over action at
+  1024–1279, for three results or a long statement).
+- `Story` `rhythm`: `STORY_RHYTHMS` — `page` (default) · `compact`
+  (same-tone continuation of the section above) · `dossier`.
 
 ## Expression (adapt)
 

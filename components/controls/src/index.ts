@@ -8,8 +8,8 @@ export { OptionChip, OptionRow, ChipGroup, OptionRows, CheckOrb, StepMark, Tag, 
 export type { OptionChipProps, OptionRowProps, ChipGroupProps, OptionRowsProps, ChoiceOption, StepState, TagProps } from "./Choices";
 export { UnderlineField, FieldGrid, Switch, SegmentedControl } from "./Fields";
 export type { UnderlineFieldProps, SwitchProps, SegmentedControlProps, SegmentOption } from "./Fields";
-export { SegmentedProgress, PROGRESS_CELL_STATES } from "./Progress";
-export type { SegmentedProgressProps, ProgressCellState } from "./Progress";
+export { SegmentedProgress, PROGRESS_CELL_STATES, PROGRESS_SIZES } from "./Progress";
+export type { SegmentedProgressProps, ProgressCellState, ProgressSize } from "./Progress";
 export { DisclosureRows, useDisclosure, DISCLOSURE_SURFACES, DISCLOSURE_COLUMNS } from "./Disclosure";
 export type {
   DisclosureRowsProps,

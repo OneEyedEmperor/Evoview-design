@@ -132,3 +132,6 @@
 .ctl-disclosures { display: grid; gap: 18px; }
 .ctl-disclosures__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 @media (max-width: 520px) { .ctl-disclosures__bar .evc-seg { display: grid; width: 100%; } }
+
+/* Season map — SegmentedProgress at map scale with a dimming filter */
+.ctl-season { display: grid; gap: 18px; margin-top: calc(2.5 * var(--ev-rem)); }

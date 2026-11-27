@@ -199,6 +199,7 @@ export default function NavFinderMobile({ config, activeKey, current, accent }: 
             data-ev-jelly=""
             onClick={toggle}
           >
+            <span className="nav-finder-hit" aria-hidden="true" />
             <ReticleMark hud={config.reticle === "hud"} />
             <span ref={wordsRef} className="nav-finder-words" aria-hidden="true">
               <span className="nav-finder-word-cell nav-finder-word-cell--open">

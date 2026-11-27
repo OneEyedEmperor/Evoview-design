@@ -34,8 +34,8 @@ export type PrimaryPlateProps = (ButtonLike | AnchorLike) & {
   icon?: ReactNode;
   /** "md" 54px (flows, bars), "lg" 64px (launcher, closing CTA). */
   size?: "md" | "lg";
-  /** Full width of its column (mobile bars, payoff CTA). */
-  block?: boolean;
+  /** Full width of its column (mobile bars, payoff CTA); "phone": full width below 768 only. */
+  block?: boolean | "phone";
   /** Pending action: spinner in the orb, aria-busy, clicks ignored. */
   busy?: boolean;
 };
@@ -49,7 +49,7 @@ export function PrimaryPlate({ children, icon, size = "md", block = false, busy 
     </span>
   );
   return (
-    <Pressable className={cn("ev-controls evc-plate", size === "lg" && "evc-plate--lg", block && "evc-plate--block", className)} busy={busy} {...rest}>
+    <Pressable className={cn("ev-controls evc-plate", size === "lg" && "evc-plate--lg", block === "phone" ? "evc-plate--block-phone" : block && "evc-plate--block", className)} busy={busy} {...rest}>
       <span className="evc-plate__label">
         {children}
         {busy && <span className="ev-sr"> ({copy.busy})</span>}

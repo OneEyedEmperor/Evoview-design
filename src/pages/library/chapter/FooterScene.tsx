@@ -1,5 +1,5 @@
 import { useMemo, useState, type MouseEvent } from "react";
-import { ChapterFooter, type ChapterConfig, type ChapterFooterLayout } from "../../../../components/chapter/src";
+import { ChapterFooter, type ChapterConfig, type ChapterFooterLayout, type ChapterFooterNavPlacement } from "../../../../components/chapter/src";
 import { SegmentedControl } from "../../../../components/controls/src";
 import { useLibraryLocale, type Locale } from "../../../library/locale";
 import { DeskSetting, Scene, SceneDesk } from "../scene/Scene";
@@ -17,12 +17,14 @@ const T = {
     when: "La dernière ligne de chaque page : le logo, les mentions, et le crédit Evoview à sa place approuvée.",
     label: "Disposition",
     options: { bar: "Barre", panel: "Panneau" },
+    nav: { label: "Pages", options: { inline: "En ligne", row: "Leur rangée" } },
   },
   en: {
     name: "Footer",
     when: "The last line of every page: the logo, the legal line, and the Evoview credit in its approved place.",
     label: "Layout",
     options: { bar: "Bar", panel: "Panel" },
+    nav: { label: "Pages", options: { inline: "Inline", row: "Own row" } },
   },
 } satisfies Record<Locale, unknown>;
 
@@ -33,6 +35,7 @@ export default function FooterScene({ config }: { config: ChapterConfig }) {
   const { locale } = useLibraryLocale();
   const t = T[locale];
   const [layout, setLayout] = useState<ChapterFooterLayout>("panel");
+  const [nav, setNav] = useState<ChapterFooterNavPlacement>("inline");
   const demo = useMemo(
     () => ({ ...config, footer: { ...config.footer, nav: config.footer.nav?.map((link) => ({ ...link, onSelect: preventDefault })) } }),
     [config],
@@ -54,10 +57,22 @@ export default function FooterScene({ config }: { config: ChapterConfig }) {
               onChange={(v) => setLayout(v as ChapterFooterLayout)}
             />
           </DeskSetting>
+          {/* Only the panel has page tiles: the setting exists only there. */}
+          {layout === "panel" && (
+            <DeskSetting label={t.nav.label}>
+              <SegmentedControl
+                block
+                label={t.nav.label}
+                options={(["inline", "row"] as const).map((value) => ({ value, label: t.nav.options[value] }))}
+                value={nav}
+                onChange={(v) => setNav(v as ChapterFooterNavPlacement)}
+              />
+            </DeskSetting>
+          )}
         </SceneDesk>
       }
     >
-      <ChapterFooter tone="light" config={demo} layout={layout} />
+      <ChapterFooter tone="light" config={demo} layout={layout} navPlacement={nav} />
     </Scene>
   );
 }

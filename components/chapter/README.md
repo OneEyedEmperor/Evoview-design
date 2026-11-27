@@ -128,12 +128,14 @@ mark). `attribution.href: null` pauses the link while evoview.be isn't live
 | --- | --- | --- | --- |
 | `ChapterHeading` | `layout` | `CHAPTER_HEADING_LAYOUTS`: `centered` · `split` | split when an instrument / control stands beside the title |
 | `ChapterHeading` | `variant` | `CHAPTER_HEADING_VARIANTS`: `standard` · `feature` | feature: one per page region (`ChapterStory` `headingVariant`, default feature) |
+| `ChapterHeading` | `sideWidth` (1.8.0, split only) | `CHAPTER_HEADING_SIDES`: `content` · `instrument` · `controls` | from 1024: **content** sizes the side by its content (wraps under the title when too wide) · **instrument** title / instrument .37 / .63 (RULES §4), the side fills its column (a progress map) · **controls** same .37 / .63, the side's controls end-aligned and wrapping inside it (chips, a plate) |
 | `ChapterStory` | `layout` | `CHAPTER_STORY_LAYOUTS`: `start` · `center` · `end` · `above` | [ChapterStory](#chapterstory) |
 | `ChapterStory` | `density` | `CHAPTER_STORY_DENSITIES`: `ample` · `dense` (default dense) | [ChapterStory](#chapterstory) |
 | `ChapterFaq` | `layout` | `CHAPTER_FAQ_LAYOUTS`: `media` · `split` · `stacked` (default media if `config.media`, else split) | |
 | `ChapterContact` | `layout` | `CHAPTER_CONTACT_LAYOUTS`: `columns` · `split` · `band` | **columns** when the place has a photo and the hours matter as much as the details, **split** for a place worth showing large, **band** for a compact end-of-page block |
 | `ChapterContact` | `hours` | `CHAPTER_CONTACT_HOURS_VIEWS`: `today` · `week` | **week** when hours vary from day to day |
 | `ChapterFooter` | `layout` | `CHAPTER_FOOTER_LAYOUTS`: `bar` · `panel` | **bar** for a one-page site, **panel** for a multi-page site |
+| `ChapterFooter` | `navPlacement` (1.8.0, panel only) | `CHAPTER_FOOTER_NAV_PLACEMENTS`: `inline` · `row` | **row** when the page names are long or many: the tiles get their own row under brand · socials at every width |
 
 ## Expression (adapt)
 
@@ -206,14 +208,14 @@ const config = buildChapterConfig(locale);
 | Export | Props |
 | --- | --- |
 | `Chapter` | `id?`, `tone?: "light" \| "paper" \| "dark"` (light), `rhythm?: "standard" \| "compact" \| "cinematic"` (standard), `rail?: "reading" \| "wide" \| "none"` (reading; `none` = children place themselves, e.g. a track bleeding right with `.ev-track-gutters`), `accent?` (per-chapter `--primary` + auto ink), `navTone?` (true), `as?: "section" \| "article" \| "div"`, native attributes |
-| `ChapterHeading` | `title`, `subtitle?`, `support?`, `side?`, `layout?: "centered" \| "split"`, `variant?: "standard" \| "feature"`, `level?: 1 \| 2 \| 3` (2; see [Heading level](#heading-level)); `marker?`, `live?` deprecated, no effect |
+| `ChapterHeading` | `title`, `subtitle?`, `support?`, `side?`, `layout?: "centered" \| "split"`, `variant?: "standard" \| "feature"`, `sideWidth?: "content" \| "instrument" \| "controls"` (content; split only, from 1024), `level?: 1 \| 2 \| 3` (2; see [Heading level](#heading-level)); `marker?`, `live?` deprecated, no effect |
 | `ChapterMark` | `label?` (the word it replaces; empty = decorative), `children` (svg / img, currentColor) |
-| `ChapterTicker` | `items`, `active?` (0-based; dot + ink + `aria-current`), `label`, `phone?: "hide" \| "show"` (hide) |
-| `ChapterFooter` | `config`, `tone?` (light), `layout?: "bar" \| "panel"` (bar) |
+| `ChapterTicker` | `items`, `active?` (0-based; dot + ink + `aria-current`), `label`, `phone?: "hide" \| "show"` (hide; "show" stacks one item per line on phones, no separators). Label voice ≥ 11px in `--ev-fg-65` (≥ 4.5:1 in every tone, 1.8.0); long items wrap |
+| `ChapterFooter` | `config`, `tone?` (light), `layout?: "bar" \| "panel"` (bar), `navPlacement?: "inline" \| "row"` (inline; panel tiles from 1024, 1.8.0) |
 | `ChapterFaq` | `config: ChapterFaqConfig`, `layout?: "media" \| "split" \| "stacked"` (media if `config.media`, else split), `id?` ("faq"), `tone?` (dark), `rhythm?`, `defaultOpen?: number \| null` (null), `level?: 2 \| 3` |
 | `chapterFaqJsonLd(config)` | FAQPage object from `config.items` (for a `<head>` script when `structuredData` is off) |
 | `ChapterContact` | `config: ChapterContactConfig`, `layout?: "columns" \| "split" \| "band"` (columns), `hours?: "today" \| "week"` (today), `id?`, `tone?` (dark), `rhythm?`, `level?: 2 \| 3` (2), `className?` — see [ChapterContact](#chaptercontact) |
-| `ChapterStory` | `content: ChapterStoryContent`, `layout?: "start" \| "center" \| "end" \| "above"` (start), `density?: "ample" \| "dense"` (dense), `id?`, `tone?` (dark), `rhythm?`, `accent?`, `headingVariant?` (feature), `level?`, `className?`, `still?` (false: frozen lanes, posters instead of clips) — see [ChapterStory](#chapterstory) |
+| `ChapterStory` | `content: ChapterStoryContent`, `layout?: "start" \| "center" \| "end" \| "above"` (start), `density?: "ample" \| "dense"` (dense), `id?`, `tone?` (dark), `rhythm?`, `accent?`, `headingVariant?` (feature), `level?: 1 \| 2 \| 3` (2; 1 when the page opens on this story: its visible h1, 1.8.0), `className?`, `still?` (false: frozen lanes, posters instead of clips) — see [ChapterStory](#chapterstory) |
 | `chapterNavSections(chapters, accent)` | `[{ id, accent? }]` → navbar `sections` `[{ id, color }]` |
 
 Rules: one `ChapterHeading` per `Chapter` (it becomes the section's

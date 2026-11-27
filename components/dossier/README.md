@@ -262,8 +262,13 @@ live (the mark stays, unlinked); restore the URL to relink.
   closes it), `ChapterHead`, `ChapterFigure`, `ChapterSplit`, `ChapterRows`
   (`surface` from `CHAPTER_ROWS_SURFACES`: `rows` for info sheets and
   programmes, default · `tiles` for peers; `numbered` only for a real
-  sequence; per row optional `media` and `marks`, below; `collapsible` rows
-  that open and close, 1.17.0, below), `ChapterSpecimen`,
+  sequence, shown by `marker` from `CHAPTER_ROWS_MARKERS`: `gauge` default,
+  the step gauge · `orb`, a bare number in an orb; `span` from
+  `CHAPTER_ROWS_SPANS`: `copy` default · `full` (the whole rail); `columns`
+  1 / 2 (peers side by side from 1024); per row optional `media`, `marks`
+  and `action` (a link at the foot of the row); `collapsible` rows that open
+  and close, 1.17.0, below), `ChapterSpecimen` (`flush`: edge-to-edge
+  bands), `ChapterHead` `side` (controls in the copy column),
   `ChapterPayoff`. `ChapterHead` `as` takes `"h1"` and an `id` for an entry
   whose content renders the view's h1 (`heading: "content"`, below);
   `ChapterFigure` `caption.kicker` is optional (omitted or empty: no kicker

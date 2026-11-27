@@ -43,7 +43,8 @@ export type ChapterStoryProps = {
   rhythm?: ChapterRhythm;
   accent?: string;
   headingVariant?: ChapterHeadingVariant;
-  level?: 2 | 3;
+  /** Heading element only (1 = the page's title, when the page opens on this story; one h1 per page). Default 2. */
+  level?: 1 | 2 | 3;
   className?: string;
   /** Frozen lanes: clips show their poster, nothing drifts or plays. For pages that stack many demos. */
   still?: boolean;

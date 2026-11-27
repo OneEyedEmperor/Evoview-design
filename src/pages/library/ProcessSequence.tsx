@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "../../../components/controls/src";
-import { ProcessSequence as Board, buildProcessSequenceConfig, processSequenceRoutes, type ProcessSequenceView, type StepState } from "../../../components/process-sequence/src";
+import { ProcessSequence as Board, buildProcessSequenceConfig, processSequenceRoutes, type ProcessSequenceView, type ProcessStepCaptions, type StepState } from "../../../components/process-sequence/src";
 import { routeHrefs } from "../../../components/foundation/src";
 import releve from "../../../components/process-sequence/examples/releve.webp";
 import esquisse from "../../../components/process-sequence/examples/esquisse.webp";
@@ -29,6 +29,8 @@ const T = {
       when: "Quand la page suit un parcours réel (un chantier, une formation) : le site donne l'état de chaque étape, la suivante se distingue, le tableau s'ouvre là où en est le lecteur.",
       reader: "Le client en est à",
       done: "Livré",
+      captions: { label: "Durées", options: { instrument: "Instrument", cards: "Cartes" } },
+      durations: ["2 semaines", "3 semaines", "8 à 12 semaines", "6 à 9 mois"],
     },
   },
   en: {
@@ -41,6 +43,8 @@ const T = {
       when: "When the page follows a real journey (a build, a course): the site gives each step's state, the next one stands out, the board opens where the reader is.",
       reader: "The client is at",
       done: "Handed over",
+      captions: { label: "Durations", options: { instrument: "Instrument", cards: "Cards" } },
+      durations: ["2 weeks", "3 weeks", "8 to 12 weeks", "6 to 9 months"],
     },
   },
 };
@@ -89,8 +93,13 @@ function statesAt(at: number, n: number): StepState[] {
 function Still() {
   const { locale } = useLibraryLocale();
   const t = T[locale].still;
-  const config = useMemo(() => buildProcessSequenceConfig(locale, { media: MEDIA }), [locale]);
+  const config = useMemo(() => {
+    const built = buildProcessSequenceConfig(locale, { media: MEDIA });
+    // Each step's caption is its duration: shown on the instrument, or on every card too.
+    return { ...built, steps: built.steps.map((s, i) => ({ ...s, caption: T[locale].still.durations[i] ?? s.title })) };
+  }, [locale]);
   const n = config.steps.length;
+  const [captions, setCaptions] = useState<ProcessStepCaptions>("cards");
   const [at, setAt] = useState(1);
   const states = useMemo(() => statesAt(at, n), [at, n]);
   const options = [...config.steps.map((_, i) => ({ value: String(i), label: String(i + 1) })), { value: String(n), label: t.done }];
@@ -105,12 +114,20 @@ function Still() {
           <DeskSetting label={t.reader}>
             <SegmentedControl label={t.reader} options={options} value={String(at)} onChange={(v) => setAt(Number(v))} />
           </DeskSetting>
+          <DeskSetting label={t.captions.label}>
+            <SegmentedControl
+              label={t.captions.label}
+              options={(["instrument", "cards"] as const).map((value) => ({ value, label: t.captions.options[value] }))}
+              value={captions}
+              onChange={(v) => setCaptions(v as ProcessStepCaptions)}
+            />
+          </DeskSetting>
         </SceneDesk>
       }
     >
       {/* The desk stands one heading band above the board (the board brings no padding with chapter={false}). */}
       <div style={{ paddingTop: "var(--lib-lead)" }}>
-        <Board id="process-still" config={config} tone="dark" chapter={false} autoplay={false} states={states} dossier={false} />
+        <Board id="process-still" config={config} tone="dark" chapter={false} autoplay={false} states={states} captions={captions} dossier={false} />
       </div>
     </Scene>
   );

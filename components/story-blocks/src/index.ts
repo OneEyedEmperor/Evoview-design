@@ -22,4 +22,4 @@ export type {
   StoryIntroProps,
   StoryMedia,
 } from "./types";
-export { STORY_INTRO_ALIGNS, INDEXED_ROWS_SURFACES, PROOF_GRID_HEADING_POSITIONS, type StoryIntroAlign, type IndexedRowsSurface, type ProofGridHeadingAt } from "./types";
+export { STORY_INTRO_ALIGNS, INDEXED_ROWS_SURFACES, INDEXED_ROWS_LABELS, PAYOFF_BAND_SPLITS, PROOF_GRID_HEADING_POSITIONS, STORY_RHYTHMS, type StoryIntroAlign, type IndexedRowsSurface, type IndexedRowsLabels, type PayoffBandSplit, type ProofGridHeadingAt, type StoryRhythm } from "./types";

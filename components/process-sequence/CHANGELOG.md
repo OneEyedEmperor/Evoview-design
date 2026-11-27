@@ -1,5 +1,13 @@
 # process-sequence changelog
 
+
+## 1.11.0
+
+Additive, opt-in. Requires nothing new (controls ≥ 1.7.0). Config changes: none. Boards without `captions="cards"` render identically.
+
+- `captions?: "instrument" | "cards"` (`PROCESS_STEP_CAPTIONS`): with "cards", each step's `caption` (when it differs from the title) shows on its card in every state (under the title, on the paper ribbon when active, under the mark once complete) and joins the card's accessible name and the phone index's spoken status. The instrument's locking captions are unchanged (Signature).
+- Showcase: the still board gains a "Durations" setting (instrument / cards).
+
 ## 1.10.0
 
 Additive, opt-in. **Requires `controls` ≥ 1.7.0** (`SegmentedProgress`

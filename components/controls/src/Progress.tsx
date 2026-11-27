@@ -5,6 +5,9 @@ import { useControlsCopy, useStepStatus } from "./copy";
 /** `next`: the next target after the current step, a step more present than `upcoming` (opt-in through `isNext`). */
 export const PROGRESS_CELL_STATES = ["done", "current", "next", "upcoming"] as const;
 export type ProgressCellState = (typeof PROGRESS_CELL_STATES)[number];
+/** sm 3px cells (sheets, headers) · lg 6px cells in an instrument shell · xl 12px cells in the shell (a step map read at a glance). */
+export const PROGRESS_SIZES = ["sm", "lg", "xl"] as const;
+export type ProgressSize = (typeof PROGRESS_SIZES)[number];
 
 export type SegmentedProgressProps = {
   count: number;
@@ -18,8 +21,10 @@ export type SegmentedProgressProps = {
   isComplete?: (index: number) => boolean;
   /** The next target(s): a cell that is neither current nor complete takes the `next` state (30 % foreground fill, a fine frame at "lg", spoken "next"). Default: none. */
   isNext?: (index: number) => boolean;
-  /** "sm" 3px cells (sheets, headers), "lg" 6px cells in an instrument shell. */
-  size?: "sm" | "lg";
+  /** "sm" 3px cells (sheets, headers), "lg" 6px cells in an instrument shell, "xl" 12px cells in the shell (a map). */
+  size?: ProgressSize;
+  /** Cells stepped back (opacity .28): steps a host filter excludes. Their state and selectability are unchanged. */
+  isDimmed?: (index: number) => boolean;
   /** Static 0–1 charge of the current segment (scroll, upload). Default 1 (full) when no `clock`. */
   fill?: number;
   /** Timed charge of the current segment, from `useSequenceClock` (pauses with it). */
@@ -47,6 +52,7 @@ export function SegmentedProgress({
   labels,
   isComplete,
   isNext,
+  isDimmed,
   size = "sm",
   fill,
   clock,
@@ -65,7 +71,7 @@ export function SegmentedProgress({
 
   return (
     <ol
-      className={cn("ev-controls evc-progress", `evc-progress--${size}`, onSelect && "evc-progress--interactive", className)}
+      className={cn("ev-controls evc-progress", size === "xl" ? "evc-progress--lg evc-progress--xl" : `evc-progress--${size}`, onSelect && "evc-progress--interactive", className)}
       aria-label={label}
       style={{ ["--evc-progress-n" as string]: count }}
     >
@@ -103,7 +109,7 @@ export function SegmentedProgress({
         const selectable = !!onSelect && (canSelect ? canSelect(i) : !isCurrent);
         const href = selectable ? hrefFor?.(i) : undefined;
         return (
-          <li key={i} data-state={state} aria-current={isCurrent ? "step" : undefined}>
+          <li key={i} data-state={state} data-dimmed={isDimmed?.(i) || undefined} aria-current={isCurrent ? "step" : undefined}>
             {onSelect && href !== undefined ? (
               <a className="evc-progress__hit" href={href} aria-label={`${nameOf(i)} · ${status}`} aria-current={isCurrent ? "step" : undefined} onClick={(e) => followRouteLink(e, () => onSelect(i))}>
                 {cell}

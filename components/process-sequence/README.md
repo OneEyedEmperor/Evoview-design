@@ -83,6 +83,10 @@ the link while evoview.be isn't live (the mark stays, unlinked, named
 - `completionMark`: `COMPLETION_MARKS` — `check` · `numeral` · `icon`
   (`step.mark`, falls back to check).
 - `autoplay`: timed board (default) or `false`, a click-driven still board.
+- Step captions (1.11.0): `captions` from `PROCESS_STEP_CAPTIONS` —
+  `instrument` (default: above each segment, locking on as the step
+  completes) · `cards` (also on every card in every state: under the title,
+  under the mark once complete, and in the card's accessible name).
 - Still board driven by real progress (1.10.0): `states` (one
   `STEP_STATES` value per step: `complete` · `active` · `next` · `idle`)
   with `autoplay={false}`.
@@ -140,6 +144,7 @@ type ProcessSequenceProps = {
   tone?: "dark" | "light";           // chapter environment; the ribbon inverts it
   autoplay?: boolean;                 // default true; false = click-driven still board
   states?: StepState[];               // still board only: each step's state from the host (1.10.0)
+  captions?: "instrument" | "cards";  // where step.caption shows; "cards" adds it to every card and its name (1.11.0)
   onOpen?: (step, index) => void;     // replaces the built-in dossier
   dossier?: boolean;                  // default true (steps with `detail`)
   chapter?: boolean;                  // default true: cinematic padding + tone background + top spill;

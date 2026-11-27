@@ -1,5 +1,13 @@
 # navbar changelog
 
+
+## 2.10.4
+
+Fixes (RULES §1 / §7). No API or config change. Requires nothing new.
+
+- The Menu trigger (finder pill, desktop and phone) has a hit area ≥ 44px tall (an invisible centred span); the pill's look is unchanged (it measured 91 × 40 at 390).
+- Tray rows number their orbs with the bare number ("1", not "01"; RULES §1).
+
 ## 2.10.3
 
 Fix. No config change, no visual change at rest. Requires nothing new

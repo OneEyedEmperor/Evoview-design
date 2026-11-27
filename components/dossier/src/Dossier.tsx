@@ -38,7 +38,7 @@ import {
 } from "../foundation";
 import { GhostAction, GlassClose, PagerOrb } from "../controls";
 import { SelectionBoard, type SelectionBoardLayout, type SelectionTile } from "./Board";
-import { ChapterMediaContext, ChapterRevealContext, type ChapterReveal } from "./Chapters";
+import { ChapterMediaContext, ChapterOutlineContext, ChapterRevealContext, type ChapterReveal } from "./Chapters";
 import { feedCopy, fullCopy, itemCopy } from "./copy";
 import { feedAwaits, feedFailed, feedHasMore, feedOf, feedPageEntries, feedPageOf, feedPosition, feedRequest, feedSources, feedWindow, isFeedItem, pageNumber } from "./feed";
 import { FeedBoard, type FeedMemory } from "./FeedBoard";
@@ -750,7 +750,11 @@ function DossierLayer({ config, view, hrefFor, onNavigate, className, rest, clos
                   className="evd-toast"
                   role="status"
                   data-anchor={entryIndex < entries.length - 1 ? "next" : "end"}
-                  style={entryIndex < entries.length - 1 ? { left: `calc(var(--evd-strip-overview) + (100% - var(--evd-strip-overview)) * ${(tabs.indexOf(entryIndex) + 1) / tabs.length} + 16px)` } : undefined}
+                  style={{
+                    // Docked in the strip, over the cell it opens (the next tab; the last cell at the end): never over the copy.
+                    width: `calc((100% - var(--evd-strip-overview)) / ${tabs.length} - 4px)`,
+                    ...(entryIndex < entries.length - 1 ? { left: `calc(var(--evd-strip-overview) + (100% - var(--evd-strip-overview)) * ${(tabs.indexOf(entryIndex) + 1) / tabs.length})` } : {}),
+                  }}
                 >
                   <RouteLink className="evd-toast__action" data-ev-jelly="" href={href(nextView)} onFollow={goNextEntry} aria-label={nextAria}>
                     <span>
@@ -902,7 +906,7 @@ function DossierLayer({ config, view, hrefFor, onNavigate, className, rest, clos
                       data-waiting={waiting || undefined}
                       data-rest={restView || undefined}
                     >
-                      {bodyEntry.content(bodyCtx)}
+                      <ChapterOutlineContext.Provider value={bodyEntry.heading === "content" ? "content" : "header"}>{bodyEntry.content(bodyCtx)}</ChapterOutlineContext.Provider>
                     </div>
                   )}
                 </HeldCopy>

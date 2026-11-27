@@ -25,7 +25,7 @@ export {
 export { buildDossierConfig, dossierCopy } from "./dossier.config";
 export type { DossierConfig, DossierItem, DossierEntry, DossierEntryContext, DossierMedia, DossierCopy, DossierItemCopy, DossierOpening, DossierComposition, DossierTileMedia, DossierDirectLoad, Locale } from "./types";
 export { DOSSIER_COMPOSITIONS, DOSSIER_TILE_MEDIA, DOSSIER_DIRECT_LOADS } from "./types";
-export { DOSSIER_CHAPTER_VARIANTS, CHAPTER_ROWS_SURFACES, type DossierChapterVariant, type ChapterRowsSurface } from "./Chapters";
+export { DOSSIER_CHAPTER_VARIANTS, CHAPTER_ROWS_SURFACES, CHAPTER_ROWS_MARKERS, CHAPTER_ROWS_SPANS, type DossierChapterVariant, type ChapterRowsSurface, type ChapterRowsMarker, type ChapterRowsSpan } from "./Chapters";
 export {
   useDossierFeed,
   dossierFeed,

@@ -159,6 +159,8 @@ The composition first: `CardTrack`, `CardDeck`, `CardSequence` or
 | `CardSequence` | `layout` | `CARD_SEQUENCE_LAYOUTS`: `gallery` · `board` | `gallery`: all clips in one row (the page's own section) · `board`: clips + facts + offer (home teaser) |
 | `CardIndex` | `columns` | `CARD_INDEX_COLUMNS`: `2` · `3` (desktop ≥ 1024) | `2` for 2–4 destinations or wide pictures, `3` for 6 |
 | `CardIndex` | `numbered` | `true` · `false` | orbs when the order means something (a path, a sequence of pages); none for unordered peers |
+| `CardIndex` item | `current` (2.6.0) | `true` · absent | the reader's chapter / the active stage: its tag lit in the signal (give it a tag: never colour alone), `aria-current="step"`, `status` spoken in its name |
+| `CardIndex` item | `number` (2.6.0) | a number | the orb's number when it is not the position (a neighbour index 8 / 2, a group continuing 5–8) |
 
 ## Expression (adapt)
 

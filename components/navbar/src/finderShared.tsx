@@ -181,7 +181,7 @@ function SubPill({ index, row, accent, currentLabel, onClick, onPreview, onPrevi
         className="nav-simple-menu-orb absolute left-0 top-1/2 flex h-[1.75em] w-[1.75em] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
       >
         <OrbFill hoverWithin=".nav-simple-menu-item" withPress>
-          <span className="nav-simple-menu-number nav-font-body text-[0.625em] font-bold tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+          <span className="nav-simple-menu-number nav-font-body text-[0.625em] font-bold tabular-nums">{index + 1}</span>
         </OrbFill>
       </span>
       <span className="min-w-0 flex-1">

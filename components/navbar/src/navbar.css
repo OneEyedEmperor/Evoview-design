@@ -557,6 +557,8 @@
   transition: background 220ms var(--nav-ease-standard);
 }
 .nav-finder-trigger:is(:hover, :focus-visible) { color: var(--nav-pill-ink-strong); }
+/* Hit area ≥ 44px tall around the pill (RULES §7), no visual change. */
+.nav-finder-hit { position: absolute; top: 50%; right: 0; left: 0; height: max(100%, 44px); translate: 0 -50%; }
 /* The finder hands off to the deck: it stays legible under the feathered clip
    and dissolves over the whole morph rather than vanishing ahead of its cell. */
 .nav-finder[data-open="true"] .nav-finder-trigger {

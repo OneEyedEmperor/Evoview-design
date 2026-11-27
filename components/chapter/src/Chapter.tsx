@@ -19,6 +19,9 @@ export const CHAPTER_HEADING_LAYOUTS = ["centered", "split"] as const;
 export type ChapterHeadingLayout = (typeof CHAPTER_HEADING_LAYOUTS)[number];
 export const CHAPTER_HEADING_VARIANTS = ["standard", "feature"] as const;
 export type ChapterHeadingVariant = (typeof CHAPTER_HEADING_VARIANTS)[number];
+/** Split heading side from 1024: content (sized by its content, wraps under the title when too wide) · instrument (title / instrument .37 / .63, the side fills its column: a progress map, a gauge) · controls (same .37 / .63, the side's content end-aligned and wrapping inside it: chips, a plate). */
+export const CHAPTER_HEADING_SIDES = ["content", "instrument", "controls"] as const;
+export type ChapterHeadingSide = (typeof CHAPTER_HEADING_SIDES)[number];
 
 type HeadingSlot = { id: string; register: () => () => void };
 const HeadingContext = createContext<HeadingSlot | null>(null);
@@ -102,6 +105,8 @@ export type ChapterHeadingProps = {
   layout?: ChapterHeadingLayout;
   /** feature = one size up (28 → 34.4); one feature heading per page region. */
   variant?: ChapterHeadingVariant;
+  /** Split only: how the side shares the row from 1024. Default "content". */
+  sideWidth?: ChapterHeadingSide;
   /** The element only (never the voice or size). 1 = the page's title; 2 while a modal view's h1 is open (docs/CRAWLABLE-MODALS.md §4). Default 2. */
   level?: 1 | 2 | 3;
   /** @deprecated No effect since chapter 1.7.0: the boxed marker is gone (evoview.be's motif, RULES §8). */
@@ -111,7 +116,7 @@ export type ChapterHeadingProps = {
   className?: string;
 };
 
-export function ChapterHeading({ title, subtitle, support, side, layout = "centered", variant = "standard", level = 2, className }: ChapterHeadingProps) {
+export function ChapterHeading({ title, subtitle, support, side, layout = "centered", variant = "standard", sideWidth = "content", level = 2, className }: ChapterHeadingProps) {
   const slot = useContext(HeadingContext);
   const register = slot?.register;
   useLayoutEffect(() => register?.(), [register]);
@@ -120,6 +125,7 @@ export function ChapterHeading({ title, subtitle, support, side, layout = "cente
   return (
     <header
       className={cn("ev-chapter__heading", `ev-chapter__heading--${layout}`, variant === "feature" && "ev-chapter__heading--feature", className)}
+      data-side={layout === "split" && side && sideWidth !== "content" ? sideWidth : undefined}
     >
       <div className="ev-chapter__main">
         <H id={slot?.id} className={cn("ev-chapter__title", variant === "feature" ? "ev-t-section-feature" : "ev-t-section")}>

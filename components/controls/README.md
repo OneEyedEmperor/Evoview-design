@@ -27,8 +27,10 @@ restyle them to a client's UI kit. Changing them is a library change
 - **Selection is multi-signal**: accent border + 14 % tint + filled mark with
   a check (index → check) + `aria-checked` / `aria-pressed` / `aria-current`.
   Never colour alone; light accents stay visible through `--controls-signal`.
-- **Underline fields**: no boxes, 9px readout label, 16px value, accent
-  underline on focus, error underline + message.
+- **Underline fields**: no boxes, 11px readout label (the label floor,
+  RULES §0; was 9px before 1.8.0), 16px value, accent underline on focus,
+  error underline + message. Labels, hints and text actions in
+  `--ev-fg-65` (≥ 4.5:1 on paper).
 - **Segmented progress**: equal cells, the current one charges in the
   foreground colour, completed ones take the accent, `aria-current="step"`.
   The optional next target (`isNext`, 1.7.0) is a neutral 30 % foreground
@@ -72,6 +74,7 @@ lg). Exported option sets:
 | Option set | `const` | Values |
 | --- | --- | --- |
 | Progress cell states | `PROGRESS_CELL_STATES` | `done`, `current`, `next` (opt-in via `isNext`), `upcoming` |
+| Progress size | `PROGRESS_SIZES` | `sm` 3px · `lg` 6px in the shell · `xl` 12px in the shell (a step map, 1.8.0) |
 | Disclosure surface | `DISCLOSURE_SURFACES` | `rows` (one panel, rows alternating a step), `tiles` (one tile per item) |
 | Disclosure columns (from 1024) | `DISCLOSURE_COLUMNS` | `1`, `2` |
 
@@ -127,7 +130,7 @@ Every control root carries `ev-controls`; pass `className` to extend.
 
 | Export | Props (beyond the native element's) |
 | --- | --- |
-| `PrimaryPlate` | `children`, `icon?` (arrow), `size?: "md" 54 \| "lg" 64`, `block?`, `busy?` (spinner, aria-busy, locale `busy` label in the accessible name, clicks ignored), `href?` → `<a>`, `ref` (button / anchor) |
+| `PrimaryPlate` | `children` (a long label wraps inside the plate, never cut, 1.8.0), `icon?` (arrow), `size?: "md" 54 \| "lg" 64`, `block?: boolean \| "phone"` ("phone": full width below 768 only), `busy?` (spinner, aria-busy, locale `busy` label in the accessible name, clicks ignored), `href?` → `<a>`, `ref` (button / anchor) |
 | `GhostAction` | `children`, `icon?`, `iconPosition?: "start" \| "end"`, `href?` → `<a>`, `ref` |
 | `GlassClose` | `label?` (locale "Fermer"), `showLabel?` (`× FERMER`), `ref: Ref<HTMLButtonElement>` (initial modal focus) |
 | `PagerOrb` | `direction: "prev" \| "next"`, `label?` (name the target), `href?` → `<a>` (a modal view's URL; `onClick={(e) => followRouteLink(e, go)}`; no target → no `href`, `disabled`), `ref` |
@@ -144,7 +147,7 @@ Every control root carries `ev-controls`; pass `className` to extend.
 | `FieldGrid` | one column, two from a 560px-wide container; `wide` fields span |
 | `Switch` | `checked`, `onCheckedChange`, `label`, `description?`, `disabled?`, `id?`, `ref` — the whole row is the switch; track and knob take their checked colours as a liquid fill (`OrbFill`) while the knob slides |
 | `SegmentedControl` | `options: { value, label }[]`, `value` (`null` = none checked, 1.7.0: a mixed state such as two of four disclosures open; the first option keeps the tab stop), `onChange`, `label`, `block?`. Each option has its own pill: picking one pours the accent (pulled a quarter toward the signal, plus a signal ring, so it reads on paper with near-white / yellow accents) and the checked ink into it, the previous one drains (`OrbFill`, RULES §1). |
-| `SegmentedProgress` | `count`, `current` (0-based), `label`, `labels?`, `isComplete?(i)`, `size?: "sm" 3px \| "lg" 6px shell`, `fill?` 0–1 (default 1: current cell full) or `clock?` (from `useSequenceClock`), `onSelect?(i)` + `canSelect?(i)` (buttons, 44px hit), `hrefFor?(i)` (selectable cells with a URL render `<a href>`, plain click → `onSelect`, modified click native; `docs/CRAWLABLE-MODALS.md` §4), `captions?` (hidden < 520px): `true` / `"all"` every label · `"complete"` a caption locks on when its cell completes · `(i, state) => ReactNode \| null` (`null` = empty slot, height kept), `isNext?(i)` (1.7.0: the next target, a cell neither current nor complete; spoken with `copy.stepStatus.next`, optional, default "prochaine" / "next") |
+| `SegmentedProgress` | `count`, `current` (0-based), `label`, `labels?`, `isComplete?(i)`, `size?: "sm" 3px \| "lg" 6px shell`, `fill?` 0–1 (default 1: current cell full) or `clock?` (from `useSequenceClock`), `onSelect?(i)` + `canSelect?(i)` (buttons, 44px hit), `hrefFor?(i)` (selectable cells with a URL render `<a href>`, plain click → `onSelect`, modified click native; `docs/CRAWLABLE-MODALS.md` §4), `captions?` (hidden < 520px): `true` / `"all"` every label · `"complete"` a caption locks on when its cell completes · `(i, state) => ReactNode \| null` (`null` = empty slot, height kept), `size?: "xl"` (1.8.0, 12px cells: a map), `isDimmed?(i)` (1.8.0: cells a host filter excludes step back to .28 opacity, state unchanged), hit areas 44px tall × the cell's full pitch (never overlapping; 44 × 44 wherever the pitch allows), `isNext?(i)` (1.7.0: the next target, a cell neither current nor complete; spoken with `copy.stepStatus.next`, optional, default "prochaine" / "next") |
 | `DisclosureRows` | `items: DisclosureItem[]`, `surface?: "rows" \| "tiles"` (default rows), `columns?: 1 \| 2` (from 1024), `level?: 2–6` (heading around each head, default 3), `label?` (group name), `open?: string[]` (controlled) / `defaultOpen?`, `onOpenChange?(open, { action, id? })` |
 | `DisclosureItem` | `{ id?` (default its position) `, index?` (authored code in the readout voice and the signal, never a counter) `, label` (card voice) `, lead?` (Montserrat 500) `, detail?` (paragraphs, a `<ul>`: signal dots) `}` |
 | `useDisclosure(ids, { open?, defaultOpen?, onOpenChange? })` | Open-set state for group controls beside the rows: `open` (item order), `isOpen(id)`, `toggle(id)`, `reveal(id)`, `expandAll()`, `collapseAll()`, `isolate(id)` (open one, close the rest), `setOpen(ids, change?)`, `allOpen`, `noneOpen`, `isolated` (the id when exactly one is open). `action`: `toggle` · `expandAll` · `collapseAll` · `isolate` · `reveal` (find-in-page) |

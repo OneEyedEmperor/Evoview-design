@@ -1,5 +1,19 @@
 # story-blocks changelog
 
+
+## 2.8.0
+
+Requires nothing new. Config changes: the client-owned `story-blocks.theme.css` template lists `--story-blocks-wash` (supported token; e.g. `linear-gradient(transparent, transparent)` on light tones). Existing theme files are not overwritten.
+
+**Default change (RULES §5 fix; visible on the next sync):**
+- List tiles and rows (`IndexedRows`): the accent wash is ≤ 10 % (10 % → 3 % of the deep accent, left to right; was the foundation `--ev-accent-wash`, 36 % → 8 %). `--story-blocks-wash` no longer follows `--ev-accent-wash`.
+
+**Additive:**
+- `IndexedRows heading` optional, `labelledBy?` (id of the heading that names a headingless chapter), `support?` (under heading and body: a ChapterTicker), `labels?: "short" | "long"` (`INDEXED_ROWS_LABELS`).
+- `PayoffBand splitFrom?: 1024 | 1280` (`PAYOFF_BAND_SPLITS`).
+- `Story rhythm="compact"` (`STORY_RHYTHMS`): same-tone continuation (64 / 96 chapter band).
+- Showcase: a third story ("long names": `labels="long"`, `splitFrom={1280}` with three results).
+
 ## 2.7.0
 
 Additive. Requires `foundation` ≥ 1.16.0 (`MediaSource` `srcSet` / `sizes`:

@@ -5,7 +5,7 @@ import { isVideo } from "./media";
 import { processSequenceRoutes } from "./routes";
 import { StepCard } from "./StepCard";
 import { STEP_DOSSIER_EXIT_MS, StepDossier } from "./StepDossier";
-import type { ProcessSequenceConfig, ProcessSequenceView, ProcessStep, StepState } from "./types";
+import type { ProcessSequenceConfig, ProcessSequenceView, ProcessStep, ProcessStepCaptions, StepState } from "./types";
 
 /**
  * Crawlable views (docs/CRAWLABLE-MODALS.md): pass `view` / `onNavigate` /
@@ -27,6 +27,8 @@ export type ProcessSequenceProps = Partial<RouteViewProps<ProcessSequenceView>> 
    * runs or when the length differs from the steps.
    */
   states?: StepState[];
+  /** Where each step's `caption` shows. "cards" adds it to every card (every state) and to its accessible name. Default "instrument". */
+  captions?: ProcessStepCaptions;
   /** Custom open handler; replaces the built-in dossier. */
   onOpen?: (step: ProcessStep, index: number) => void;
   /** Built-in `StepDossier` for steps that carry `detail`. Default true. */
@@ -48,6 +50,7 @@ export function ProcessSequence({
   tone = "dark",
   autoplay = true,
   states,
+  captions: captionPlacement = "instrument",
   onOpen,
   dossier = true,
   chapter = true,
@@ -169,6 +172,7 @@ export function ProcessSequence({
       clock={cardClock}
       runKey={runKey}
       mark={config.completionMark ?? "check"}
+      caption={captionPlacement === "cards" && s.caption && s.caption !== s.title ? s.caption : undefined}
       statusLabel={statusOf(stateOf(i))}
       stepOf={copy.stepOf(i + 1, n)}
       loading={i === activeIndex && media.slow ? (media.failed ? copy.dossier.failed : copy.dossier.loading) : null}
@@ -267,7 +271,7 @@ export function ProcessSequence({
                         </OrbFill>
                       </span>
                       <span className="ps-index__title">{s.title}</span>
-                      <span className="ev-sr">{statusOf(st)}</span>
+                      <span className="ev-sr">{captionPlacement === "cards" && s.caption && s.caption !== s.title ? `${s.caption} · ` : ""}{statusOf(st)}</span>
                     </button>
                   </li>
                 );

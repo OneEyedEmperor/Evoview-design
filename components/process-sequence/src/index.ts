@@ -19,5 +19,6 @@ export type {
   StepDetail,
   StepMedia,
   StepState,
+  ProcessStepCaptions,
 } from "./types";
-export { COMPLETION_MARKS, STEP_STATES } from "./types";
+export { COMPLETION_MARKS, STEP_STATES, PROCESS_STEP_CAPTIONS } from "./types";

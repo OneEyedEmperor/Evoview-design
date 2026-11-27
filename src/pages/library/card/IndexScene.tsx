@@ -11,6 +11,7 @@ import { DeskSetting, Scene, SceneDesk, deskOptions } from "../scene/Scene";
 
 type Columns = "two" | "three";
 type Order = "numbered" | "free";
+type Current = "none" | "second";
 
 const T = {
   fr: {
@@ -18,12 +19,14 @@ const T = {
     when: "Quand le site s'ouvre sur ses pages (services, collections, rubriques) : chaque carte mène à la sienne, l'image voilée sous l'emblème du client jusqu'au survol.",
     columns: { label: "Colonnes", options: { two: "Deux", three: "Trois" } },
     order: { label: "Ordre", options: { numbered: "Numéros", free: "Libre" } },
+    current: { label: "Page en cours", options: { none: "Aucune", second: "La deuxième" }, tag: "En cours", status: "page en cours" },
   },
   en: {
     name: "Index",
     when: "When the site opens onto its pages (services, collections, sections): each card leads to its own, the picture veiled under the client's emblem until hovered.",
     columns: { label: "Columns", options: { two: "Two", three: "Three" } },
     order: { label: "Order", options: { numbered: "Numbers", free: "Free" } },
+    current: { label: "Current page", options: { none: "None", second: "The second" }, tag: "Current", status: "current page" },
   },
 } satisfies Localized<unknown>;
 
@@ -36,6 +39,13 @@ export default function IndexScene() {
   const config = useMemo(() => buildCardIndexConfig(locale), [locale]);
   const [columns, setColumns] = useState<Columns>("two");
   const [order, setOrder] = useState<Order>("numbered");
+  const [current, setCurrent] = useState<Current>("second");
+  /* The current item: its tag lit in the signal, its state spoken (CardIndex `current`, `status`). */
+  const index = useMemo(() => {
+    const site = config.indexes.site;
+    if (current === "none") return site;
+    return { ...site, items: site.items.map((item, i) => (i === 1 ? { ...item, current: true, tag: item.tag ?? t.current.tag, status: t.current.status } : item)) };
+  }, [config, current, t]);
 
   return (
     <Scene
@@ -63,12 +73,21 @@ export default function IndexScene() {
               onChange={(v) => setOrder(v as Order)}
             />
           </DeskSetting>
+          <DeskSetting label={t.current.label}>
+            <SegmentedControl
+              block
+              label={t.current.label}
+              options={deskOptions(t.current.options)}
+              value={current}
+              onChange={(v) => setCurrent(v as Current)}
+            />
+          </DeskSetting>
         </SceneDesk>
       }
     >
       <CardIndex
         id="card-index"
-        index={config.indexes.site}
+        index={index}
         copy={config.copy}
         columns={columns === "two" ? 2 : 3}
         numbered={order === "numbered"}

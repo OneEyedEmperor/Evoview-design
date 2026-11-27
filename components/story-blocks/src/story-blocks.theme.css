@@ -7,4 +7,7 @@
   /* --story-blocks-accent: var(--ev-accent); */
   /* --story-blocks-signal: var(--ev-accent-signal); */
   /* --story-blocks-accent-deep: var(--ev-accent-deep); */
+  /* List-tile wash (≤ 10 %, RULES §5); `none` removes it, e.g. on light tones:
+     .ev-story-blocks.ev-tone-light, .ev-story-blocks.ev-tone-paper { --story-blocks-wash: linear-gradient(transparent, transparent); } */
+  /* --story-blocks-wash: linear-gradient(90deg, color-mix(in oklab, var(--story-blocks-accent-deep) 10%, transparent), color-mix(in oklab, var(--story-blocks-accent-deep) 3%, transparent) 75%); */
 }

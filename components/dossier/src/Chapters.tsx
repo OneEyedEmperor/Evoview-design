@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DisclosureRows, type DisclosureChange, type DisclosureColumns } from "../controls";
-import { cn, pad, useHeldSrc, useHydrated } from "../foundation";
+import { cn, OrbFill, StepGauge, useHeldSrc, useHydrated } from "../foundation";
 import type { DossierMedia, DossierTileMedia } from "./types";
 import { isVideo } from "./hooks";
 
@@ -16,6 +16,11 @@ export const ChapterRevealContext = createContext<ChapterReveal | null>(null);
 
 /** Provided by the dossier body: the config's `tileMedia`, so row thumbnails take the board's treatment. */
 export const ChapterMediaContext = createContext<DossierTileMedia>("graded");
+
+/** Provided by the dossier body: where the view's h1 is. "header" (the bar's title): chapter titles are h2, chapter
+    headings h3. "content" (the entry renders its own h1, `heading: "content"`): chapter headings and payoffs are h2, so
+    the outline never skips a level. */
+export const ChapterOutlineContext = createContext<"header" | "content">("header");
 
 export const DOSSIER_CHAPTER_VARIANTS = ["intro", "standard", "payoff"] as const;
 export type DossierChapterVariant = (typeof DOSSIER_CHAPTER_VARIANTS)[number];
@@ -54,20 +59,26 @@ export type ChapterHeadProps = {
   body?: ReactNode;
   /** "title" once per story (intro), "heading" per chapter. */
   level?: "title" | "heading";
-  /** "h1": the detail's title as the view's h1 (entry `heading: "content"`, with `id` = `ctx.headingId`). */
+  /** "h1": the detail's title as the view's h1 (entry `heading: "content"`, with `id` = `ctx.headingId`).
+      Default: "title" h2; "heading" h3 under a header h1, h2 when the entry renders its own h1. */
   as?: "h1" | "h2" | "h3";
   id?: string;
+  /** In the copy column after lead / body (controls for the chapter's content: group controls of collapsible rows, a filter). */
+  side?: ReactNode;
 };
 
 /** Title / copy split, .72 / 1.28; copy bottom-aligned. */
-export function ChapterHead({ title, lead, body, level = "heading", as: Tag = level === "title" ? "h2" : "h3", id }: ChapterHeadProps) {
+export function ChapterHead({ title, lead, body, level = "heading", as, id, side }: ChapterHeadProps) {
+  const outline = useContext(ChapterOutlineContext);
+  const Tag = as ?? (level === "title" || outline === "content" ? "h2" : "h3");
   return (
-    <div className={cn("evd-head", !lead && !body && "evd-head--solo")}>
+    <div className={cn("evd-head", !lead && !body && !side && "evd-head--solo")}>
       <Tag id={id} className={level === "title" ? "ev-t-title" : "ev-t-heading"}>{title}</Tag>
-      {(lead || body) && (
+      {(lead || body || side) && (
         <div className="evd-head__copy">
           {lead && <p className="ev-t-lead evd-head__lead">{lead}</p>}
           {body && <p className="ev-t-body evd-head__body">{body}</p>}
+          {side && <div className="evd-head__side">{side}</div>}
         </div>
       )}
     </div>
@@ -126,6 +137,8 @@ export type ChapterRow = {
   id?: string;
   /** Collapsible rows: first line of the body (the gist), before `detail`. */
   lead?: ReactNode;
+  /** At the foot of the row body, under the detail (a GhostAction link to the neighbour). */
+  action?: ReactNode;
   /** Thumbnail beside the text (a dish, a product): an image (a video shows its poster). Decorative unless `alt` is set;
       lazy, outside the media gate (list the first rows' media in `entry.sources` when the rows open the entry). */
   media?: DossierMedia;
@@ -135,8 +148,12 @@ export type ChapterRow = {
 
 export type ChapterRowsProps = {
   rows: ChapterRow[];
-  /** Accent index column, only when the rows are a sequence. */
+  /** The rows are a sequence: each carries its order (`marker`). An authored `row.index` (a code, a time) stays text. */
   numbered?: boolean;
+  /** How `numbered` shows the order: "gauge" (default, the step gauge: RULES §1 stacked-list norm) · "orb" (a bare number in an orb, the accent rising as liquid on hover). */
+  marker?: ChapterRowsMarker;
+  /** Width under a ChapterHead from 1024: "copy" (default, the heading's copy column) · "full" (the whole rail: long rows that are the chapter). */
+  span?: ChapterRowsSpan;
   /** Tonal surfaces (RULES §3): "rows" one panel, rows alternating a step (info sheets, programmes); "tiles" one surface per item (peers). */
   surface?: ChapterRowsSurface;
   /**
@@ -153,7 +170,7 @@ export type ChapterRowsProps = {
   defaultOpen?: string[];
   /** Collapsible: every change, the next open set and what produced it. */
   onOpenChange?: (open: string[], change: DisclosureChange) => void;
-  /** Collapsible: columns from 1024 (one below). Default 1. */
+  /** Columns from 1024 (one below), for peers side by side; static rows stack label over detail in each tile and share one height. Default 1. */
   columns?: DisclosureColumns;
   /** Collapsible: accessible name of the group. */
   label?: string;
@@ -162,6 +179,22 @@ export type ChapterRowsProps = {
 
 export const CHAPTER_ROWS_SURFACES = ["rows", "tiles"] as const;
 export type ChapterRowsSurface = (typeof CHAPTER_ROWS_SURFACES)[number];
+export const CHAPTER_ROWS_MARKERS = ["gauge", "orb"] as const;
+export type ChapterRowsMarker = (typeof CHAPTER_ROWS_MARKERS)[number];
+export const CHAPTER_ROWS_SPANS = ["copy", "full"] as const;
+export type ChapterRowsSpan = (typeof CHAPTER_ROWS_SPANS)[number];
+
+/* The order at the head of a row: an authored index stays text; otherwise the step gauge or a bare-number orb. */
+function RowMarker({ row, i, total, marker }: { row: ChapterRow; i: number; total: number; marker: ChapterRowsMarker }) {
+  if (row.index !== undefined) return <span className="ev-t-readout evd-rows__index">{row.index}</span>;
+  if (marker === "orb")
+    return (
+      <span className="evd-rows__orb" aria-hidden="true">
+        <OrbFill hoverWithin=".evd-rows__row" withFocus={false}>{i + 1}</OrbFill>
+      </span>
+    );
+  return <StepGauge current={i + 1} total={total} className="evd-rows__gauge" />;
+}
 
 /** Default `sizes` of a row thumbnail: its column width (5.5em phones, 7em from 768) at the 16px root. */
 const ROW_MEDIA_SIZES = "(min-width: 768px) 112px, 88px";
@@ -185,16 +218,30 @@ function RowMedia({ media }: { media: DossierMedia }) {
 }
 
 /** A text list on tonal surfaces: label · detail, no rules. Rows may carry a thumbnail (`media`) and marks. */
-export function ChapterRows({ rows, numbered = false, surface = "rows", collapsible = false, open, defaultOpen, onOpenChange, columns, label, className }: ChapterRowsProps) {
+export function ChapterRows({ rows, numbered = false, marker = "gauge", span = "copy", surface = "rows", collapsible = false, open, defaultOpen, onOpenChange, columns, label, className }: ChapterRowsProps) {
   const tileMedia = useContext(ChapterMediaContext);
+  const outline = useContext(ChapterOutlineContext);
   if (collapsible)
     return (
       <DisclosureRows
-        className={cn("evd-disclosure", className)}
-        items={rows.map((row, i) => ({ id: row.id, index: row.index ?? (numbered ? pad(i + 1) : undefined), label: row.label, lead: row.lead, detail: row.detail }))}
+        className={cn("evd-disclosure", span === "full" && "evd-disclosure--full", className)}
+        items={rows.map((row, i) => ({
+          id: row.id,
+          index: row.index ?? (numbered ? <StepGauge current={i + 1} total={rows.length} className="evd-rows__gauge" /> : undefined),
+          label: row.label,
+          lead: row.lead,
+          detail: row.action ? (
+            <>
+              {row.detail}
+              <span className="evd-rows__action">{row.action}</span>
+            </>
+          ) : (
+            row.detail
+          ),
+        }))}
         surface={surface}
         columns={columns}
-        level={4}
+        level={outline === "content" ? 3 : 4}
         label={label}
         open={open}
         defaultOpen={defaultOpen}
@@ -203,26 +250,35 @@ export function ChapterRows({ rows, numbered = false, surface = "rows", collapsi
     );
   const withMedia = rows.some((row) => row.media);
   return (
-    <ol className={cn("evd-rows", numbered && "evd-rows--numbered", className)} data-surface={surface} data-media={withMedia ? tileMedia : undefined}>
+    <ol
+      className={cn("evd-rows", numbered && "evd-rows--numbered", className)}
+      data-surface={surface}
+      data-media={withMedia ? tileMedia : undefined}
+      data-span={span === "full" ? "full" : undefined}
+      data-columns={columns === 2 ? "2" : undefined}
+      data-marker={numbered ? marker : undefined}
+    >
       {rows.map((row, i) => (
         <li key={i} className="evd-rows__row" data-has-media={row.media ? "" : undefined}>
           {row.media && <RowMedia media={row.media} />}
-          {numbered && <span className="ev-t-readout evd-rows__index">{row.index ?? pad(i + 1)}</span>}
+          {numbered && <RowMarker row={row} i={i} total={rows.length} marker={marker} />}
           <span className="ev-t-label evd-rows__label">
             {row.label}
             {row.marks && <span className="evd-rows__marks">{row.marks}</span>}
           </span>
           <span className="evd-rows__detail">{row.detail}</span>
+          {row.action && <span className="evd-rows__action">{row.action}</span>}
         </li>
       ))}
     </ol>
   );
 }
 
-/** Paper specimen inside the dark shell: a demonstration of a client artefact (menu, card, plan). The note says it is an example. */
-export function ChapterSpecimen({ note, children }: { note?: string; children: ReactNode }) {
+/** Paper specimen inside the dark shell: a demonstration of a client artefact (menu, card, plan). The note says it is an example.
+    `flush`: the children are edge-to-edge bands (no padding, no gap), the note a padded band closing the card, as with rows. */
+export function ChapterSpecimen({ note, flush = false, children }: { note?: string; flush?: boolean; children: ReactNode }) {
   return (
-    <div className="ev-tone-paper evd-specimen">
+    <div className={cn("ev-tone-paper evd-specimen", flush && "evd-specimen--flush")}>
       {children}
       {note && <p className="ev-t-compact evd-specimen__note">{note}</p>}
     </div>
@@ -244,16 +300,17 @@ export type ChapterPayoffProps = {
 
 /** Closing band: statement 1.2 | .8 action, results row below. */
 export function ChapterPayoff({ lines, accentLine, lead, results, action, consequence }: ChapterPayoffProps) {
+  const H = useContext(ChapterOutlineContext) === "content" ? "h2" : "h3";
   return (
     <div className="evd-payoff">
       <div className="evd-payoff__statement">
-        <h3 className="ev-t-display">
+        <H className="ev-t-display">
           {lines.map((line, i) => (
             <span key={i} className={cn("evd-payoff__line", i === accentLine && "evd-payoff__line--accent")}>
               {line}
             </span>
           ))}
-        </h3>
+        </H>
         {lead && <p className="ev-t-lead evd-payoff__lead">{lead}</p>}
         {results && results.length > 0 && (
           <dl className="evd-payoff__results">

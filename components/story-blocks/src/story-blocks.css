@@ -16,7 +16,8 @@
   /* Text lists sit on tonal surfaces (RULES §3), never on rules or bare ground. */
   --story-blocks-list: var(--ev-surface-list, color-mix(in oklab, var(--ev-fg) 4%, var(--ev-bg)));
   --story-blocks-list-alt: var(--ev-surface-list-alt, color-mix(in oklab, var(--ev-fg) 6%, var(--ev-bg)));
-  --story-blocks-wash: var(--ev-accent-wash, linear-gradient(90deg, color-mix(in oklab, var(--story-blocks-accent-deep) 36%, transparent), color-mix(in oklab, var(--story-blocks-accent-deep) 8%, transparent) 75%));
+  /* List tiles: an accent wash of at most 10 %, fading left to right (RULES §5 panel wash cap). */
+  --story-blocks-wash: linear-gradient(90deg, color-mix(in oklab, var(--story-blocks-accent-deep) 10%, transparent), color-mix(in oklab, var(--story-blocks-accent-deep) 3%, transparent) 75%);
   /* The chapter band: the only thing between two chapters. */
   --story-blocks-chapter: var(--ev-chapter-cinematic-top);
 
@@ -26,7 +27,7 @@
   overflow-x: clip;
 }
 .ev-story-blocks.ev-tone-dark { --story-blocks-bg: var(--ev-shell); }
-.ev-story-blocks[data-rhythm="dossier"] { --story-blocks-chapter: var(--ev-chapter-compact); }
+.ev-story-blocks:is([data-rhythm="dossier"], [data-rhythm="compact"]) { --story-blocks-chapter: var(--ev-chapter-compact); }
 
 /* ── Chapters ───────────────────────────────────────────────────────── */
 .evsb-chapter { position: relative; padding-top: var(--story-blocks-chapter); }
@@ -38,6 +39,7 @@
 .evsb-lead { max-width: 34em; color: var(--ev-fg-90); font-weight: 600; }
 .evsb-body { max-width: 34em; color: var(--ev-fg-65); }
 .evsb-body--under { max-width: 24em; margin-top: 1.25em; }
+.evsb-support { display: flex; margin-top: 1.25em; }
 .evsb-intro__copy .evsb-body { margin-top: 1em; }
 .evsb-accent-line { color: var(--story-blocks-signal); }
 
@@ -184,6 +186,12 @@
   }
   .evsb-rows[data-surface="rows"] .evsb-row__detail { grid-column: 3; }
   .evsb-rows[data-surface="rows"] .evsb-row__gauge { grid-row: auto; margin-top: 0; align-self: center; }
+  /* labels="long": the label takes a real column (long names), the index room for a word ("PHASE III"). */
+  [data-labels="long"] .evsb-rows[data-surface="rows"] > .evsb-row { grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 1.75em; }
+}
+/* labels="long": the heading split stacks below 1280, so the rows keep their width. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  [data-labels="long"] .evsb-split { grid-template-columns: minmax(0, 1fr); row-gap: 2em; }
 }
 
 /* Beside its proof: media on the larger side; the heading tops it and the
@@ -260,4 +268,9 @@
 }
 @media (min-width: 1024px) {
   .evsb-payoff__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); column-gap: 4em; align-items: end; }
+}
+/* splitFrom={1280}: statement over action at 1024–1279 (the action keeps a plate's measure). */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  [data-split="1280"] .evsb-payoff__grid { grid-template-columns: minmax(0, 1fr); }
+  [data-split="1280"] .evsb-payoff__action { max-width: 26em; }
 }

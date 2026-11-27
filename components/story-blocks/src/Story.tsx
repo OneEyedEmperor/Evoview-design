@@ -3,13 +3,13 @@ import { cn } from "../foundation";
 import { IndexedRows, PayoffBand, ProofGrid, StoryIntro } from "./blocks";
 import { StoryCopyProvider } from "./copy";
 import type { StoryBlocksCopy } from "./story-blocks.config";
-import type { StoryChapter } from "./types";
+import type { StoryChapter, StoryRhythm } from "./types";
 
 export type StoryProps = {
   /** Environment of the whole story. A tone cut = a new <Story> with the other tone. */
   tone?: "dark" | "light" | "paper";
-  /** "page" = site chapter band (96 / 144 authored) · "dossier" = inside a portal (64 / 96). */
-  rhythm?: "page" | "dossier";
+  /** "page" = site chapter band (96 / 144 authored) · "compact" = same-tone continuation of the section above (64 / 96) · "dossier" = inside a portal (64 / 96). */
+  rhythm?: StoryRhythm;
   /** Labels (media status); from `buildStoryBlocksConfig(locale).copy`. */
   copy?: StoryBlocksCopy;
   /** Data-driven chapters; or compose the blocks as children. */
