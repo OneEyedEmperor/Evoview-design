@@ -319,10 +319,12 @@ situational: use it where the page's sections are worth locating.
 ```
 
 `count` bars, `current` 1-based (0 lights none). Render it as the title's
-last child: the title becomes a two-row grid sized by its text
-(`:where(:has(> .ev-bars))`, zero specificity, so a centred title adds its
-own `justify-self` / `margin-inline: auto`), so the row spans exactly the
-title's width. Geometry in the title's em: bar `.12em`, gap `.06em`, air
+last child of a heading (`h1`–`h6`): the heading becomes a two-row grid
+sized by its text (`:where(h1…h6):where(:has(> .ev-bars))`, zero
+specificity, so a centred title adds its own `justify-self` /
+`margin-inline: auto`), so the row spans exactly the title's width. Any
+other host element sets `display: grid; width: fit-content` itself (a flex
+row holding the bars is never restyled). Geometry in the title's em: bar `.12em`, gap `.06em`, air
 above `.42em` (`--ev-bars-h` / `--ev-bars-gap` / `--ev-bars-air`; finer on
 display words). Rest `--ev-bars-rest` (`--ev-line-strong`), lit
 `--ev-bars-lit`: the accent signal by default, the foreground with
@@ -331,7 +333,9 @@ draws in once (900 ms cinematic, 150 ms delay) the first time the row is on
 screen with the document visible and no modal over the page
 (`useInViewPause` `once`); server HTML carries it at rest (drawn without
 script, `@media (scripting: none)`). Decorative (`aria-hidden`) unless
-`label` is given ("Section 2 of 5": `role="img"`). `dot` (a colour) adds a
+`label` is given ("Section 2 of 5": `role="img"`; inside a heading the
+label joins the heading's accessible name, so prefer it outside headings or
+word it as part of the title). `dot` (a colour) adds a
 state dot (live, current page) centred on the lit bar that blinks once the
 bar has drawn, only while on screen (RULES §8: a free dot that carries a
 state, never a boxed REC dot).

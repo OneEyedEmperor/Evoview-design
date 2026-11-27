@@ -14,7 +14,7 @@ Additive. No config change. Requires nothing new.
 - CSS: `.ev-bars`, `.ev-bars__bar`, `.ev-bars__dot`, tokens `--ev-bars-h`,
   `--ev-bars-gap`, `--ev-bars-air`, `--ev-bars-rest`, `--ev-bars-lit`; a
   zero-specificity rule makes the element holding a `.ev-bars` row a grid
-  sized by its text (`:where(:has(> .ev-bars))`). Nothing else changes:
+  sized by its text, headings only (`:where(h1…h6):where(:has(> .ev-bars))`). Nothing else changes:
   pages that render no `SectionBars` are untouched.
 
 ## 1.16.0

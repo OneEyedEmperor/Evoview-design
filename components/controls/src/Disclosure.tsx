@@ -11,7 +11,7 @@ export const DISCLOSURE_COLUMNS = [1, 2] as const;
 export type DisclosureColumns = (typeof DISCLOSURE_COLUMNS)[number];
 
 export type DisclosureItem = {
-  /** Stable key of the item in the open set. Default: its position ("0", "1"…). */
+  /** Stable key of the item in the open set. Default: its position ("0", "1"…). Give every item an id or none (mixed, they can collide). */
   id?: string;
   /** Short authored code before the label ("1.2.1"), in the readout voice and the signal. Not a counter. */
   index?: ReactNode;
@@ -75,11 +75,18 @@ export function useDisclosure(ids: string[], { open, defaultOpen, onOpenChange }
   const live = useRef({ current, order, controlled, onOpenChange });
   live.current = { current, order, controlled, onOpenChange };
 
+  // Uncontrolled changes made in one tick chain on the last requested set, not the render's.
+  const latest = useRef(current);
+  latest.current = current;
+
   const setOpen = useCallback((next: string[], change: DisclosureChange = { action: "toggle" }) => {
     const { order, controlled, onOpenChange } = live.current;
     const set = new Set(next);
     const sorted = order.filter((id) => set.has(id));
-    if (!controlled) setOwn(sorted);
+    if (!controlled) {
+      latest.current = sorted;
+      setOwn(sorted);
+    }
     onOpenChange?.(sorted, change);
   }, []);
 
@@ -88,9 +95,13 @@ export function useDisclosure(ids: string[], { open, defaultOpen, onOpenChange }
     return {
       open: current,
       isOpen: (id) => set.has(id),
-      toggle: (id) => setOpen(set.has(id) ? current.filter((x) => x !== id) : [...current, id], { action: "toggle", id }),
+      toggle: (id) => {
+        const now = latest.current;
+        setOpen(now.includes(id) ? now.filter((x) => x !== id) : [...now, id], { action: "toggle", id });
+      },
       reveal: (id) => {
-        if (!set.has(id)) setOpen([...current, id], { action: "reveal", id });
+        const now = latest.current;
+        if (!now.includes(id)) setOpen([...now, id], { action: "reveal", id });
       },
       expandAll: () => setOpen(order, { action: "expandAll" }),
       collapseAll: () => setOpen([], { action: "collapseAll" }),
@@ -146,7 +157,7 @@ export function DisclosureRows({ items, surface = "rows", columns = 1, level = 3
   /* Closed bodies become hidden="until-found" once hydrated (never in server
      HTML): find-in-page reaches them and fires beforematch, which opens
      that one. React only knows boolean `hidden`, so it is set here. */
-  const openKey = state.open.join("\u0000");
+  const openKey = `${state.open.join("\u0000")}\u0001${ids.join("\u0000")}`;
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || !("onbeforematch" in list)) return;

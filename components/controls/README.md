@@ -158,6 +158,9 @@ switches and buttons are native buttons (Tab, Space / Enter). Touch targets
 styles only on `(hover: hover)`. Disclosure heads are native buttons
 (Enter / Space toggle); ↑ / ↓ / Home / End move between the heads of one
 group.
+Give every item an `id` or none (positional defaults "0", "1"… can collide
+with explicit ids). Without script the bodies stay in the HTML (crawlable)
+but closed rows cannot be opened, as with the modal packages.
 
 Disclosure rows with group controls in the host (expand all, collapse all,
 isolate one), controlled from the host's own store or from the hook:

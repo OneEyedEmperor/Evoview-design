@@ -268,8 +268,10 @@
    row becomes a two-row grid sized by its text, so the row spans exactly
    the title's width; thickness, gap and air are in the title's em. Lit in
    the signal; as the separator between title and lead, in the foreground.
-   Zero-specificity host rule: a centred title adds its own centring. */
-:where(:has(> .ev-bars)) { display: grid; width: fit-content; max-width: 100%; }
+   Zero-specificity host rule, headings only (a flex row holding the bars is
+   left alone); a centred title adds its own centring, another host element
+   sets `display: grid; width: fit-content` itself. */
+:where(h1, h2, h3, h4, h5, h6):where(:has(> .ev-bars)) { display: grid; width: fit-content; max-width: 100%; }
 .ev-bars {
   --ev-bars-h: 0.12em;
   --ev-bars-gap: 0.06em;
