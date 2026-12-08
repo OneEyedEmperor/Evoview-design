@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    allowedHosts: ['evoview-library.said.bet']
+    allowedHosts: ['evoview-library.adam.vihub.co']
   },
   resolve: {
     alias: {
