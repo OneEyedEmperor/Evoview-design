@@ -4,12 +4,12 @@
 #   scripts/covers/shoot.sh dossier    # only the named ones
 # Waits for the frame's data-lib-ready (fonts + eager media settled), never a
 # fixed delay; hides the library navbar and floating palette.
-# Env: LIBRARY_URL (default https://evoview-library.said.bet), SESSION.
+# Env: LIBRARY_URL (default https://evoview-library.adam.vihub.co), SESSION.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 RAW="$HERE/.generated/raw"
-BASE=${LIBRARY_URL:-https://evoview-library.said.bet}
+BASE=${LIBRARY_URL:-https://evoview-library.adam.vihub.co}
 S=(--session "${SESSION:-evlib-covers}")
 mkdir -p "$RAW"
 
