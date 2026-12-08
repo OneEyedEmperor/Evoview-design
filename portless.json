@@ -1,6 +1,6 @@
 {
   "name": "evoview-design-library",
   "appPort": 37499,
-  "hostname": "evoview-library.said.bet",
+  "hostname": "evoview-library.adam.vihub.co",
   "script": "vite dev --port 37499 --host"
 }
